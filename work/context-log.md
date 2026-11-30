@@ -89,3 +89,27 @@ open issue above. Final run `20261130-101315_asof-2025-12`; all 34 plan checks a
 - Both plans against the final forecast: v1 builds earn about $503k with 12,842 units unfilled;
   final builds earn about $636k with 1,075 unfilled
 - The intermediate run `20261130-100956` (single shared flag) is kept in `planner.db` for the record
+
+## 2026-11-30 — `/plan-quarter` workflow built and run once
+Added:
+- `scripts/plan_quarter.py` (the runner) and `scripts/log_step.py`
+- `.claude/commands/plan-quarter.md` and `.claude/agents/reviewer.md`
+- the "Why the reviewer exists" section in `AGENTS.md` and the workflow entry in `decisions.md`
+
+Also changed: `clean.py` takes `--run-id`; `check_plan.py` matches the answer key by file name;
+`check_generated_data.py` allows identical copies from `data/incoming/` and now has 31 checks.
+
+Tested the runner's failure cases in a scratch folder: bad name, skipped month, a different file
+already in `data/raw/`, a broken step, and two runs in the same second (fixed: run ids are now unique).
+
+Ran `/plan-quarter orders_2026-01.csv` → run `20261130-104256_asof-2026-01`, plans 2026Q2–2027Q1.
+- 34 of 34 checks pass; expected profit $634,166; 1,046 units unfilled
+- Reviewer: PASS with 3 warnings
+- The `reviewer` agent type needs a Claude Code restart to load, so this review ran through the
+  read-only Explore agent with `reviewer.md`'s instructions.
+
+Awaiting user approval to commit.
+- Follow-up: added the reviewer's carry-in assumption at the user's request. Two more fix rounds
+  on the same run: round 2's wording was FAIL (it didn't explain built-ahead units). Round 3 reworded
+  it and added a "Pre-capacity build" column, and the reviewer agent (now loaded) gave PASS.
+  Figures unchanged. Committed and pushed with the user's approval.

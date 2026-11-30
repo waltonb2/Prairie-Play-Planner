@@ -1,26 +1,26 @@
 # Cleaning report
 
-Run `20261130-101315_asof-2025-12` · data through **2025-12** · 36 order files in `data/raw/`
+Run `20261130-104256_asof-2026-01` · data through **2026-01** · 37 order files in `data/raw/`
 
 ## Reconciliation
 
 | Raw rows | Kept | Dropped | Duplicates removed |
 |---:|---:|---:|---:|
-| 5,563 | 5,467 | 60 | 36 |
+| 5,704 | 5,604 | 63 | 37 |
 
-Kept rows include 264 cancelled orders, which are not counted as demand.
+Kept rows include 270 cancelled orders, which are not counted as demand.
 
 ## Issues by type
 
 | Issue | Action | Rows |
 |---|---|---:|
-| bad_quantity | dropped | 30 |
-| duplicate | removed | 36 |
+| bad_quantity | dropped | 32 |
+| duplicate | removed | 37 |
 | late_order | counted in order month | 31 |
-| missing_quantity | dropped | 30 |
+| missing_quantity | dropped | 31 |
 | misspelled_toy_line | fixed | 35 |
 
-## Needs review (30)
+## Needs review (32)
 
 | File | Line | Order | Issue | Detail |
 |---|---:|---|---|---|
@@ -54,7 +54,9 @@ Kept rows include 264 cancelled orders, which are not counted as demand.
 | data/raw/orders_2025-08.csv | 84 | ORD-004455 | bad_quantity | -12 (negative or zero) |
 | data/raw/orders_2025-08.csv | 185 | ORD-004555 | bad_quantity | 78958 (over 1,000) |
 | data/raw/orders_2025-12.csv | 93 | ORD-005359 | bad_quantity | -7 (negative or zero) |
+| data/raw/orders_2026-01.csv | 64 | ORD-005589 | bad_quantity | -50 (negative or zero) |
+| data/raw/orders_2026-01.csv | 73 | ORD-005598 | bad_quantity | 71363 (over 1,000) |
 
 ## Known gap
 
-Late orders for 2025-12 are filed in next month's order file, which is not in `data/raw/` yet, so that month may be slightly short (about 0.6% of orders arrive late).
+Late orders for 2026-01 are filed in next month's order file, which is not in `data/raw/` yet, so that month may be slightly short (about 0.6% of orders arrive late).

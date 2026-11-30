@@ -25,7 +25,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from pipeline_common import ORDER_COLUMNS, TOY_LINES, RunLog, common_args, connect, sha256, set_status
+from pipeline_common import (ORDER_COLUMNS, TOY_LINES, RunLog, clear_step, common_args, connect, sha256,
+                             set_status)
 
 # Fixed list of known misspellings (case-folded, trimmed) -> canonical name. Decision 3.
 KNOWN_SPELLINGS = {
@@ -229,11 +230,16 @@ def write_report(path, run_id, as_of, files, kept, issues, summary):
 
 
 def main():
-    args = common_args(__doc__.splitlines()[0]).parse_args()
+    p = common_args(__doc__.splitlines()[0])
+    p.add_argument("--run-id", help="use this run id (set by scripts/plan_quarter.py); reruns replace its rows")
+    args = p.parse_args()
     now = dt.datetime.now()
     files = sorted(p for p in Path(args.raw_dir).glob("orders_*.csv") if FILE_RE.match(p.name))
     as_of = FILE_RE.match(files[-1].name).group(1) if files else "none"
-    run_id = "{}_asof-{}".format(now.strftime("%Y%m%d-%H%M%S"), as_of)
+    run_id = args.run_id or "{}_asof-{}".format(now.strftime("%Y%m%d-%H%M%S"), as_of)
+    if not re.fullmatch(r"[0-9]{8}-[0-9]{6}_asof-[0-9]{4}-[0-9]{2}", run_id):
+        print("ERROR: run id {!r} must look like YYYYMMDD-HHMMSS_asof-YYYY-MM.".format(run_id), file=sys.stderr)
+        sys.exit(1)
     log = RunLog(args.out_dir, run_id, "clean")
     log("Start: raw dir {}, {} order files, data through {}".format(args.raw_dir, len(files), as_of))
 
@@ -261,6 +267,7 @@ def main():
 
     conn = connect(args.out_dir)
     with conn:
+        clear_step(conn, "clean", run_id)
         conn.execute("INSERT OR REPLACE INTO runs (run_id, created_at, as_of_month, raw_months, raw_files, "
                      "clean_status) VALUES (?, ?, ?, ?, ?, 'running')",
                      (run_id, now.isoformat(timespec="seconds"), as_of, json.dumps(raw_months), json.dumps(hashes)))

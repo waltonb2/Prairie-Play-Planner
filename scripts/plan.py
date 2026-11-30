@@ -213,11 +213,11 @@ def write_markdown(path, run_id, as_of, fred_month, quarters, costs, plan_rows, 
     for line in TOY_LINES:
         L.append("| {} | ".format(line) + " | ".join("{:,.0f}".format(by[(line, q)]["unfilled"]) for q in quarters) + " |")
     L += ["", "## Detail", "",
-          "| Quarter | Toy line | Demand low/exp/high | CR | Target | Build | Built ahead | Cut | Sold | Carry out | Cleared | Profit |",
-          "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+          "| Quarter | Toy line | Demand low/exp/high | CR | Target | Pre-capacity build | Build | Built ahead | Cut | Sold | Carry out | Cleared | Profit |",
+          "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for r in plan_rows:
         L.append("| {quarter} | {toy_line} | {demand_low:,.0f} / {demand_expected:,.0f} / {demand_high:,.0f} | "
-                 "{critical_ratio:.2f} | {target_stock:,.0f} | {build:,.0f} | {built_ahead_out:,.0f} | {capacity_cut:,.0f} | "
+                 "{critical_ratio:.2f} | {target_stock:,.0f} | {unconstrained_build:,.0f} | {build:,.0f} | {built_ahead_out:,.0f} | {capacity_cut:,.0f} | "
                  "{sold:,.0f} | {carry_out:,.0f} | {cleared:,.0f} | ${profit:,.0f} |".format(**r))
     path.write_text("\n".join(L) + "\n")
 
@@ -282,6 +282,11 @@ def main():
         "discount price in January (decision 2). Stock left after a final non-Q4 quarter is valued at 0.",
         "Builds follow the newsvendor rule, then capacity: excess moves one quarter earlier (not "
         "across a Q4) or is cut, lowest profit per unit first (decisions 8 and 10).",
+        "Pre-capacity build = target stock - expected carry-in, where expected carry-in is the expected "
+        "leftover of the previous quarter's target stock, calculated from the forecast (decisions 10 and 12). "
+        "Capacity then moves units: build = pre-capacity build + units built ahead for the next quarter "
+        "('Built ahead') - units built a quarter earlier for this one - any cut. The simulated carry-in "
+        "and carry-out include built-ahead stock, so they can be much larger than the expected carry-in.",
         "Expected profit is the mean of {:,} simulated demand draws (seed {}); quarters and lines are "
         "drawn independently.".format(DRAWS, SEED),
     ]

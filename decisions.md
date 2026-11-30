@@ -201,3 +201,26 @@ Oct 2026. Otherwise the 2026 holdout test would see future prices.
      spread at s = 1,854, so the low forecasts were 0. With one flag per quarter, s falls to
      about 271 and the 2026 forecasts return to the pre-hit pattern. This probably
      under-forecasts 2026 if the hit fades slowly; the 2026 holdout will show by how much.
+
+## 2026-11-30 — `/plan-quarter` workflow
+- **Copy step:** `scripts/plan_quarter.py` copies one file from `data/incoming/` into `data/raw/`
+  unchanged and checks the sha256 afterwards. It accepts only the month right after the latest
+  one in `data/raw/`. An identical file that's already there is skipped, and a different one
+  stops the run, because `data/raw/` is never overwritten.
+  *Why:* this acts out month-by-month arrival (decision 7). Gaps or out-of-order months would
+  quietly break the complete-quarter logic.
+- **Steps:** clean → forecast → plan → `check_plan.py`, all under one run id. The workflow stops
+  with a clear message at the first step that fails, and a failed step isn't reviewed or fixed.
+  The copy stays, because the data really has arrived.
+- **Reviewer:** a read-only subagent (`.claude/agents/reviewer.md`, tools Read, Grep and Glob)
+  replies PASS or FAIL. On FAIL the main session fixes the cause and reruns the same run id, for
+  at most 3 rounds. A fix that would change a decision here goes to the user instead.
+  *Why:* the checks only catch problems we anticipated. v1 passed all checks with a doubled
+  Galaxy Rangers forecast (see `AGENTS.md`).
+- **Logging:** every step goes into `work/runs/<run_id>.log`, including the reviewer's verdicts,
+  the fixes, and the final "awaiting approval".
+- **Approval:** nothing is committed or pushed until the user approves.
+- Supporting changes:
+  - `clean.py` takes `--run-id` and replaces its own rows on a rerun
+  - `check_plan.py` matches the answer key by file name, so copied files are checked
+  - `check_generated_data.py` allows extra files in `data/raw/` only when they are byte-identical copies from `data/incoming/`

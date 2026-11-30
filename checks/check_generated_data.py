@@ -68,9 +68,19 @@ def main():
     # 1. Files and columns ------------------------------------------------------
     raw, incoming = expected_files()
     config = ["data/raw/toy_lines.csv", "data/raw/material_prices.csv", "data/raw/factory.csv"]
-    actual_raw = sorted(str(p.relative_to(root)) for p in (root / "data/raw").glob("orders_*.csv"))
+    all_raw = sorted(str(p.relative_to(root)) for p in (root / "data/raw").glob("orders_*.csv"))
     actual_inc = sorted(str(p.relative_to(root)) for p in (root / "data/incoming").glob("orders_*.csv"))
-    check("36 order files in data/raw", actual_raw == raw, "found {}".format(len(actual_raw)))
+    # /plan-quarter copies incoming files into data/raw/ unchanged (decision 7); allow those only.
+    copies = [f for f in all_raw if f not in raw]
+    digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()  # noqa: E731
+    bad_copies = [f for f in copies
+                  if not (root / "data/incoming" / Path(f).name).exists()
+                  or digest(root / f) != digest(root / "data/incoming" / Path(f).name)]
+    actual_raw = [f for f in all_raw if f in raw]
+    check("36 original order files in data/raw", actual_raw == raw, "found {}".format(len(actual_raw)))
+    check("extra files in data/raw are unchanged copies from data/incoming", not bad_copies,
+          "{} identical cop{}".format(len(copies), "y" if len(copies) == 1 else "ies") if not bad_copies
+          else "not identical: " + ", ".join(bad_copies[:3]))
     check("10 order files in data/incoming", actual_inc == incoming, "found {}".format(len(actual_inc)))
     missing_cfg = [c for c in config if not (root / c).exists()]
     check("config files present", not missing_cfg, ", ".join(missing_cfg))

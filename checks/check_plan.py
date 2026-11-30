@@ -161,13 +161,13 @@ def main():
 
     # --- Cleaner ---
     cleaner_error_tests()
+    # Match by file name: files copied from data/incoming/ are listed there in the answer key.
     key = pd.read_csv(REPO_ROOT / "work" / "generated_mess_log.csv", dtype=str)
-    key = key[key["file"].str.startswith("data/raw/")]
-    raw_files = set("data/raw/orders_{}.csv".format(m) for m in json.loads(raw_months))
-    key = key[key["file"].isin(raw_files)]
+    raw_files = set("orders_{}.csv".format(m) for m in json.loads(raw_months))
+    key = key[key["file"].map(lambda f: Path(f).name).isin(raw_files)]
     found = set(zip(issues["order_id"], issues["issue"]))
     missed = [(r.order_id, r.issue) for r in key.itertuples() if (r.order_id, r.issue) not in found]
-    check("every injected problem in data/raw/ was caught (answer key)", not missed,
+    check("every injected problem in the run's order files was caught (answer key)", not missed,
           "{} of {} caught{}".format(len(key) - len(missed), len(key), "; missed {}".format(missed[:3]) if missed else ""))
     extra = issues[~issues["issue"].isin(["misspelled_toy_line", "missing_quantity", "bad_quantity", "duplicate",
                                           "late_order"])]
