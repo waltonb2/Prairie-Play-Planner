@@ -145,3 +145,30 @@ Decisions for the `/plan-quarter` workflow. These answer the open questions in `
 ## 2026-11-29 — CPI download hand-checked
 On 2026-11-29 the user hand-checked `data/raw/fred_CPIAUCSL.csv` against the FRED website, and
 it matched: 2023-01 = 300.420. All 3 FRED files have now been hand-checked.
+
+## 2026-11-30 — Design decisions (continued)
+9. **Plan window: the next 4 quarters that haven't started, starting from zero inventory.**
+   A quarter has started if the last data month in `data/raw/` falls in or after its first month.
+   Data through Dec 2025 plans Q1–Q4 2026, and data through Jan 2026 plans Q2 2026 – Q1 2027.
+   *Why:* each quarter is planned whole, with no guess about what was already built. Every
+   4-quarter window holds one Q4, so the crunch shows up 2–3 quarters early. There are no
+   production or inventory records, so every run assumes zero starting inventory. The run log
+   and the plan output say so.
+10. **Build target: the newsvendor rule, then capacity and priority.** For each toy line and
+    quarter, a lost sale costs the profit per unit (Cu). A leftover (Co) costs one quarter of
+    storage in Q1–Q3, or unit cost − discount price in Q4, when leftovers are cleared in January.
+    The target stock is the forecast quantile at Cu / (Cu + Co). After that, the shared capacity
+    of 21,600 units per quarter applies, with builds moved earlier where there's room and cuts in
+    profit-per-unit priority order.
+    *Why:* it maximizes expected profit for each line, and it responds to costs: higher input
+    costs lower Cu and raise the Q4 Co, so the plan builds less.
+
+## 2026-11-30 — Overrides of the pipeline plan
+After reviewing the clean → forecast → plan pipeline plan, the user changed one thing:
+1. **`output/planner.db` is committed, not git-ignored**, so the dashboard works from a fresh
+   copy of the repo and graders can see the database. (`work/clean_orders.csv` can be rebuilt
+   and is still ignored.)
+
+Implementation note (refines decision 6): "latest FRED values" means the latest month **at or
+before the run's last data month**. A run on data through Dec 2025 uses Dec 2025 indexes, not
+Oct 2026. Otherwise the 2026 holdout test would see future prices.

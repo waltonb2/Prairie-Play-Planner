@@ -55,3 +55,18 @@ GR $9.3, TT $7.3, SS $5.9), and moved the questions to "Resolved" in `work/hando
 Pushed as `7f019ee`. Then added the `AGENTS.md` exception allowing unchanged copies from
 `data/incoming/` into `data/raw/`. Then the user hand-checked `fred_CPIAUCSL.csv` (2023-01 = 300.420, matched), logged in
 `decisions.md`. No open questions remain in the handoff.
+
+## 2026-11-30 — Clean → forecast → plan pipeline built
+Planned the pipeline. The user chose the plan window (next 4 unstarted quarters, zero starting
+inventory) and the newsvendor build rule; both are logged as decisions 9 and 10. The user
+overrode one part of the plan: `output/planner.db` is committed. Also logged: FRED costs use the
+latest month at or before the data month, so the holdout test can't see future prices. Wrote
+`scripts/pipeline_common.py`, `clean.py`, `forecast.py`, `plan.py` and `checks/check_plan.py`.
+Run `20261130-095637_asof-2025-12` (data through Dec 2025, plans 2026Q1–Q4):
+- 5,563 raw rows → 5,467 kept, 60 dropped, 36 duplicates removed; all 162 injected problems in `data/raw/` caught
+- Galaxy Rangers flagged high uncertainty
+- capacity binds in every quarter; Splash Squad takes most of the cut
+- expected profit about $677k
+
+All 33 plan checks and all 30 data checks pass. Raising the resin index lowers the builds, and
+rerunning keeps earlier runs unchanged.

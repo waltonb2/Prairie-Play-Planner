@@ -10,9 +10,11 @@ that maximize expected profit.
 - `data/raw/` — source data as downloaded (read-only); order history Jan 2023 – Dec 2025
 - `data/incoming/` — newer order files (Jan – Oct 2026), same format
 - `scripts/` — `generate_data.py` makes the synthetic data (seed 42); `download_fred.py` fetches the FRED indexes
-- `checks/` — validation and sanity checks (`check_generated_data.py`)
-- `work/` — intermediate files and the session context log (`work/context-log.md`)
-- `output/` — final recommendations and reports
+  - Pipeline, run in order: `clean.py` → `forecast.py` → `plan.py` (shared helpers in `pipeline_common.py`)
+- `checks/` — validation and sanity checks (`check_generated_data.py`, `check_plan.py`)
+- `work/` — intermediate files (`clean_orders.csv`, `cleaning_report.md`) and the session context log (`work/context-log.md`)
+- `work/runs/` — one log per pipeline run (`<run_id>.log`)
+- `output/` — final recommendations and reports: `planner.db` (SQLite, all runs; committed) and `plan_<run_id>.md`
 - `source-index.md` — where each data source came from and its terms
 - `decisions.md` — dated log of project decisions
 

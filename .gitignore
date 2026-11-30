@@ -2,3 +2,6 @@
 .env.*
 .DS_Store
 .claude/settings.local.json
+
+# Rebuilt by scripts/clean.py (planner.db is committed on purpose, see decisions.md 2026-11-30)
+work/clean_orders.csv
