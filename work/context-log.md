@@ -134,3 +134,19 @@ At the user's request (option A, wording only): decision 13 adds a "Where shorta
 and log lines, plus a known-limitation assumption. Two fix rounds on the same run; round 2
 showed shares to one decimal (99.8%, not 100%). Figures unchanged; reviewer PASS.
 Committed with the user's approval; push not yet approved.
+
+## 2026-11-30 — Dashboard
+Built `app.py` (Streamlit 1.50, installed with `pip3 --user`) and added `requirements.txt`, a README
+with setup and "How to run the dashboard", an `AGENTS.md` layout line, and a decisions entry.
+- AppTest smoke test: no exceptions; all 6 sections render for the March run.
+- Fixed two bugs found by that test: the Galaxy Rangers section was missing (the filter used the
+  wrong variable), and the build table showed a stray label.
+- The server runs locally on port 8501. Not committed yet; awaiting user approval.
+- Dashboard fixes requested by the user:
+  - escaped the dollar signs in the low/high profit line
+  - the Galaxy Rangers warning now compares the newest complete quarter with the previous run's
+    forecast (Jan–Mar 2026: 4,793 against 2,481 expected, high end 2,988)
+  - shortened the chart legend to "We'll build" and "Expected orders"
+  - added a note under the build table, computed from the data, explaining the Splash Squad 0 in Oct–Dec
+
+  AppTest: no exceptions, all sections render. Not committed yet.

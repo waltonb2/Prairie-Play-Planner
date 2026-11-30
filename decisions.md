@@ -241,3 +241,25 @@ Oct 2026. Otherwise the 2026 holdout test would see future prices.
     sell in Q2 and Q3, and the shortage moves to Q4. This still follows the profit priority (the
     lowest-margin line is short), but the "Built ahead" and "Cut" columns describe the plan, not
     where stock ends up. The plan's assumptions state this limitation.
+
+## 2026-11-30 — Dashboard for the operations manager
+`app.py` is a Streamlit dashboard for Dana, the operations manager. It is written in plain words,
+with no column names, in a single column so it works on a phone. It reads `output/planner.db`
+read-only. From top to bottom:
+1. **The decision:** builds per toy and quarter, and expected profit, with the low and high cases.
+2. **When:** the month the data runs through, and the date of the plan.
+3. **Builds vs. expected demand:** one bar chart per toy, with a table view.
+4. **Where you'll run short:** the rule from decision 13.
+5. **High uncertainty:** each flagged line, with its low, expected and high range and the usual
+   company method.
+6. **What this can't tell you.**
+
+- **Which run it shows:** the plan with the newest data month, then the newest run. *Why:* rerunning
+  an older run (a fix round) makes that run the newest by date. Ordering by data month first keeps
+  the dashboard on the most current plan.
+- **One added limit:** besides the 4 requested, "What this can't tell you" also says that the plan
+  starts from an empty warehouse (decision 9). *Why:* this assumption affects every build figure,
+  and Dana can't see it anywhere else.
+- **Chart colors:** two series (blue for what we'll build, orange for expected orders), checked with
+  the dataviz palette validator in light and dark mode. Orange is below 3:1 contrast on white, so
+  the chart has a legend, tooltips and a table view.
