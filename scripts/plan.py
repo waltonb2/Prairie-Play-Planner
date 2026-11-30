@@ -178,6 +178,19 @@ def simulate(fc, costs, quarters, builds, demand_draws):
     return out
 
 
+SHORTAGE_MIN = 100  # units; smaller expected shortages are normal demand noise
+
+
+def shortage_rows(plan_rows):
+    """Line-quarters where customers are expected to be short, or where a cut was recorded (decision 13)."""
+    out = []
+    for r in plan_rows:
+        if r["unfilled"] >= SHORTAGE_MIN or r["capacity_cut"] > 0:
+            share = r["unfilled"] / r["demand_expected"] if r["demand_expected"] > 0 else 0.0
+            out.append(dict(r, share=share))
+    return out
+
+
 def totals(cells):
     keys = ["revenue", "production_cost", "storage_cost", "clearance_revenue", "profit", "unfilled"]
     return {k: sum(c[k] for c in cells.values()) for k in keys}
@@ -212,6 +225,21 @@ def write_markdown(path, run_id, as_of, fred_month, quarters, costs, plan_rows, 
           "| Toy line | " + " | ".join(quarters) + " |", "|---|" + "---:|" * len(quarters)]
     for line in TOY_LINES:
         L.append("| {} | ".format(line) + " | ".join("{:,.0f}".format(by[(line, q)]["unfilled"]) for q in quarters) + " |")
+    L += ["", "## Where shortages land (decision 13)", "",
+          "Capacity cuts are recorded in the quarter where the plan ran out of room (the Cut column below). "
+          "Built-ahead stock isn't reserved for the quarter it was built for, so it sells to the first orders "
+          "that arrive, and a cut can show up as unfilled orders in a later quarter. This table shows where "
+          "customers are expected to be short (expected unfilled of at least {:,} units, or any cut), so the "
+          "manager can override.".format(SHORTAGE_MIN), ""]
+    rows = shortage_rows(plan_rows)
+    if rows:
+        L += ["| Quarter | Toy line | Expected demand | Expected unfilled | Share | Cut recorded in this quarter |",
+              "|---|---|---:|---:|---:|---:|"]
+        for r in rows:
+            L.append("| {quarter} | {toy_line} | {demand_expected:,.0f} | **{unfilled:,.0f}** | {share:.1%} | "
+                     "{capacity_cut:,.0f} |".format(**r))
+    else:
+        L.append("No quarter has a meaningful expected shortage.")
     L += ["", "## Detail", "",
           "| Quarter | Toy line | Demand low/exp/high | CR | Target | Pre-capacity build | Build | Built ahead | Cut | Sold | Carry out | Cleared | Profit |",
           "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
@@ -289,6 +317,9 @@ def main():
         "and carry-out include built-ahead stock, so they can be much larger than the expected carry-in.",
         "Expected profit is the mean of {:,} simulated demand draws (seed {}); quarters and lines are "
         "drawn independently.".format(DRAWS, SEED),
+        "Known limitation: built-ahead stock isn't reserved for the quarter it was built for. It sells to "
+        "the first orders that arrive, so a cut recorded in one quarter can show up as unfilled orders in a "
+        "later quarter; see 'Where shortages land' (decision 13).",
     ]
 
     plan_rows = []
@@ -330,6 +361,9 @@ def main():
                                                   sum(builds[(l, q)] for l in TOY_LINES)))
     for s, t in summaries.items():
         log("Profit {}: ${:,.0f}; unfilled {:,.0f} units".format(s, t["profit"], t["unfilled"]))
+    for r in shortage_rows(plan_rows):
+        log("Shortage lands: {} {} expected unfilled {:,.0f} of {:,.0f} ({:.1%}); cut recorded here {:,.0f}".format(
+            r["quarter"], r["toy_line"], r["unfilled"], r["demand_expected"], r["share"], r["capacity_cut"]))
     log("Wrote tables costs, plan, plan_summary and {}".format(md.relative_to(args.out_dir)))
     log.done(True)
 

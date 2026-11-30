@@ -122,3 +122,15 @@ Run `20261130-105540_asof-2026-02` (plans 2026Q2–2027Q1).
   costs lowered profit by about $2,700.
 
 Committed with the user's approval; push not yet approved.
+
+## 2026-11-30 — `/plan-quarter orders_2026-03.csv` and decision 13
+Run `20261130-105925_asof-2026-03` (plans 2026Q2–2027Q1). It's the first run with Q1 2026 complete (13 quarters).
+- Expected profit $641,887; 4,560 units unfilled
+- Galaxy Rangers Q1 2026 came in 1,084 above the fit (s = 692), so the hit may not be over
+- Reviewer: PASS, with a warning that the Splash Squad cut is recorded in Q2 but the shortage
+  lands in Q4 (built-ahead stock isn't reserved)
+
+At the user's request (option A, wording only): decision 13 adds a "Where shortages land" table
+and log lines, plus a known-limitation assumption. Two fix rounds on the same run; round 2
+showed shares to one decimal (99.8%, not 100%). Figures unchanged; reviewer PASS.
+Committed with the user's approval; push not yet approved.

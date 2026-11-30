@@ -224,3 +224,20 @@ Oct 2026. Otherwise the 2026 holdout test would see future prices.
   - `clean.py` takes `--run-id` and replaces its own rows on a rerun
   - `check_plan.py` matches the answer key by file name, so copied files are checked
   - `check_generated_data.py` allows extra files in `data/raw/` only when they are byte-identical copies from `data/incoming/`
+
+## 2026-11-30 — Decision 13: show where shortages land
+13. **The plan shows which quarter each shortage actually lands in.** The plan file gets a "Where
+    shortages land" table listing every line and quarter with expected unfilled orders of at least
+    100 units, or with a recorded cut. It shows expected demand, expected unfilled units, their
+    share, and the cut recorded in that quarter. The run log gets one "Shortage lands" line per
+    row. Wording and reporting only: the planning logic and all figures are unchanged (the user
+    chose this option, A).
+    *Why:* the reviewer found that in the Mar 2026 run, Splash Squad's capacity cut was recorded in
+    2026Q2 ("cut 3,178 Splash Squad (first quarter in window)"), but customers are actually short in
+    2026Q4 (2,389 of 2,393 expected units unfilled). The manager needs to see the real quarter to
+    override (decision 8).
+    **Known limitation:** built-ahead stock isn't reserved for the quarter it was built for. In the
+    simulation it sells to the first orders that arrive, so units built ahead in Q2 and Q3 for Q4 can
+    sell in Q2 and Q3, and the shortage moves to Q4. This still follows the profit priority (the
+    lowest-margin line is short), but the "Built ahead" and "Cut" columns describe the plan, not
+    where stock ends up. The plan's assumptions state this limitation.
