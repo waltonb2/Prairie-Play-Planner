@@ -70,3 +70,22 @@ Run `20261130-095637_asof-2025-12` (data through Dec 2025, plans 2026Q1–Q4):
 
 All 33 plan checks and all 30 data checks pass. Raising the resin index lowers the builds, and
 rerunning keeps earlier runs unchanged.
+
+## 2026-11-30 — Fixes: decisions 11 and 12
+Committed v1 locally as `ea25fe3` ("Pipeline v1", not pushed). Logged decision 11 (one-time
+event flag for the Galaxy Rangers hit, Jul–Dec 2025) and decision 12 (Q1–Q3 leftover cost =
+storage until year-end + January clearance loss; revises decision 10). Implemented both and
+reran as `20261130-100956_asof-2025-12`. All 34 plan checks and all 30 data checks pass.
+- Same v2 demand forecast for both plans: v1 builds earn about $517k, v2 builds about $617k.
+- Unfilled units fall from about 12,800 to 3,500.
+- Open issue: one flag shared by 2025Q3 and 2025Q4 doesn't fit the ramp (residuals −2,598 and
+  +2,598). That pulls the Galaxy Rangers Q3 seasonal effect down to −989, giving a 2026Q3
+  forecast of 1,469 and s = 1,854. One flag per event quarter would give 2,768 for Q3 and s = 271.
+
+## 2026-11-30 — Decision 11b and final v2 run
+Switched the Galaxy Rangers event to one flag per event quarter (decision 11b), which fixes the
+open issue above. Final run `20261130-101315_asof-2025-12`; all 34 plan checks and 30 data checks pass.
+- Galaxy Rangers 2026 forecast: Q1 2,481, Q2 2,644, Q3 2,768, Q4 5,660 (s = 271)
+- Both plans against the final forecast: v1 builds earn about $503k with 12,842 units unfilled;
+  final builds earn about $636k with 1,075 unfilled
+- The intermediate run `20261130-100956` (single shared flag) is kept in `planner.db` for the record

@@ -154,7 +154,7 @@ it matched: 2023-01 = 300.420. All 3 FRED files have now been hand-checked.
    4-quarter window holds one Q4, so the crunch shows up 2–3 quarters early. There are no
    production or inventory records, so every run assumes zero starting inventory. The run log
    and the plan output say so.
-10. **Build target: the newsvendor rule, then capacity and priority.** For each toy line and
+10. **Build target: the newsvendor rule, then capacity and priority.** (Co revised by decision 12.) For each toy line and
     quarter, a lost sale costs the profit per unit (Cu). A leftover (Co) costs one quarter of
     storage in Q1–Q3, or unit cost − discount price in Q4, when leftovers are cleared in January.
     The target stock is the forecast quantile at Cu / (Cu + Co). After that, the shared capacity
@@ -172,3 +172,32 @@ After reviewing the clean → forecast → plan pipeline plan, the user changed 
 Implementation note (refines decision 6): "latest FRED values" means the latest month **at or
 before the run's last data month**. A run on data through Dec 2025 uses Dec 2025 indexes, not
 Oct 2026. Otherwise the 2026 holdout test would see future prices.
+
+## 2026-11-30 — Decisions 11 and 12
+11. **One-time event flag for Galaxy Rangers, Jul–Dec 2025 (the surprise hit).** The Galaxy
+    Rangers regression gets an event column. It is 1 in 2025Q3 and 2025Q4 (the share of each
+    quarter's months inside the event) and 0 in every forecast quarter. The event list is a
+    fixed constant, `ONE_TIME_EVENTS` in `scripts/forecast.py`. A line with a flagged event stays
+    marked high uncertainty. The baseline (the company's method) is unchanged.
+    *Why:* left in as ordinary data, the hit bent the trend up to +364 units a quarter, so the
+    2026 forecast was about double the baseline. Flagging it lets the trend and seasonal pattern
+    come from normal quarters, the way a manager would mark a known one-time event. The
+    high-uncertainty flag stays because the hit shows demand can jump, and it may not be fully over.
+12. **Leftover cost in Q1–Q3 includes the January clearance (revises decision 10).** For a Q1–Q3
+    quarter with n quarters left until year-end (Q1 → 3, Q2 → 2, Q3 → 1):
+    Co = storage × n + (unit cost − discount price). Q4 is unchanged: Co = unit cost − discount price.
+    *Why:* a leftover from Q1–Q3 isn't only stored for one quarter. If it never sells, it pays
+    storage every quarter until year-end and is then cleared at a loss in January. Counting only
+    one quarter of storage made leftovers look almost free, so the plan built far too much ahead.
+
+## 2026-11-30 — Decision 11b: one flag per event quarter (revises decision 11)
+11b. **The Galaxy Rangers event gets one 0/1 flag per quarter it touches (2025Q3 and 2025Q4),
+     not one shared flag.** This is the same as leaving those two quarters out of the trend and
+     seasonal fit. The line stays marked high uncertainty.
+     *Why:* the hit ramped up. Demand was 4,912 in 2025Q3 and 15,597 in 2025Q4, so a single
+     shared flag added the same amount (+5,996) to both quarters and missed each by about 2,600.
+     To make up for it, the regression lowered the normal Q3 level for every year (−989). That
+     gave a 2026Q3 forecast of 1,469, below every earlier Q3 (about 2,900), and kept the error
+     spread at s = 1,854, so the low forecasts were 0. With one flag per quarter, s falls to
+     about 271 and the 2026 forecasts return to the pre-hit pattern. This probably
+     under-forecasts 2026 if the hit fades slowly; the 2026 holdout will show by how much.

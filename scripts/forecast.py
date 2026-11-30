@@ -3,10 +3,14 @@
 Demand = confirmed orders (cancelled excluded), by the quarter of the order date, using only
 complete quarters (all 3 months have an order file in data/raw/).
 
-Regression per line (OLS): units = b0 + b1*t + b2*Q2 + b3*Q3 + b4*Q4.
+Regression per line (OLS): units = b0 + b1*t + b2*Q2 + b3*Q3 + b4*Q4 [+ one flag per event quarter].
+Each history quarter that overlaps a known one-time event in ONE_TIME_EVENTS gets its own 0/1
+flag (decision 11b), so those quarters don't shape the trend or seasonal effects. The flags
+are 0 in every forecast quarter.
 Forecast distribution: Normal(expected, sd), sd = prediction standard error.
 Low / high = 10th / 90th percentile, floored at 0.
-High uncertainty: (high - low) / expected > 40%, or one of the last 4 residuals > 2 s.
+High uncertainty: (high - low) / expected > 40%, one of the last 4 residuals > 2 s, or the line
+has a flagged one-time event.
 
 Baseline (company's current method): mean of the same quarter-of-year over the last 3 complete
 years x (1 + 12-month CPI change at the latest CPI month at or before the data month).
@@ -26,23 +30,41 @@ import pandas as pd
 
 from pipeline_common import (TOY_LINES, RunLog, clear_step, common_args, complete_quarters, connect,
                              get_run, latest_run_id, month_quarter, plan_quarters, quarter_index,
-                             quarter_parts, set_status)
+                             quarter_months, quarter_parts, set_status)
 
 LOW_P, HIGH_P = 0.10, 0.90
 WIDTH_FLAG = 0.40
 RESID_FLAG = 2.0
 MIN_QUARTERS = 8
 
+# Known one-time events (decisions 11 and 11b): line -> [(first month, last month, label)].
+ONE_TIME_EVENTS = {
+    "Galaxy Rangers": [("2025-07", "2025-12", "2025 surprise hit")],
+}
 
-def design_row(q):
+
+def event_share(q, events):
+    """Share of quarter q's months that fall inside any of the events."""
+    months = quarter_months(q)
+    inside = sum(1 for m in months if any(a <= m <= b for a, b, _ in events))
+    return inside / len(months)
+
+
+def design_row(q, event_qs=(), forecast=False):
     _, n = quarter_parts(q)
-    return [1.0, float(quarter_index(q)), float(n == 2), float(n == 3), float(n == 4)]
+    row = [1.0, float(quarter_index(q)), float(n == 2), float(n == 3), float(n == 4)]
+    row += [0.0 if forecast else float(q == eq) for eq in event_qs]
+    return row
 
 
-def regression(history, targets):
-    """history: Series quarter -> units. Returns (rows per target, coefficients, s, residuals)."""
+def regression(history, targets, events=()):
+    """history: Series quarter -> units.
+    Returns (rows per target, coefficients, s, residuals, events used, flagged event quarters)."""
     qs = list(history.index)
-    X = np.array([design_row(q) for q in qs])
+    # One flag per history quarter that overlaps an event (decision 11b).
+    events = [e for e in events if any(event_share(q, [e]) > 0 for q in qs)]
+    event_qs = [q for q in qs if event_share(q, events) > 0]
+    X = np.array([design_row(q, event_qs) for q in qs])
     y = history.values.astype(float)
     b, *_ = np.linalg.lstsq(X, y, rcond=None)
     resid = y - X @ b
@@ -52,7 +74,7 @@ def regression(history, targets):
     recent_big = bool(np.any(np.abs(resid[-4:]) > RESID_FLAG * s))
     rows = []
     for q in targets:
-        x0 = np.array(design_row(q))
+        x0 = np.array(design_row(q, event_qs, forecast=True))
         mu = float(x0 @ b)
         sd = float(s * np.sqrt(1 + x0 @ xtx_inv @ x0))
         dist = NormalDist(mu, sd) if sd > 0 else None
@@ -60,15 +82,18 @@ def regression(history, targets):
         high = max(0.0, dist.inv_cdf(HIGH_P) if dist else mu)
         expected = max(0.0, mu)
         width = (high - low) / expected if expected > 0 else float("inf")
-        flag = width > WIDTH_FLAG or recent_big
+        flag = width > WIDTH_FLAG or recent_big or bool(events)
         reasons = []
         if width > WIDTH_FLAG:
             reasons.append("range is {:.0%} of expected".format(width))
         if recent_big:
             reasons.append("a recent quarter missed the fit by more than {:.0f} s".format(RESID_FLAG))
+        for a, z, label in events:
+            reasons.append("one-time event {} to {} ({}) excluded from trend: {} flagged".format(
+                a, z, label, ", ".join(event_qs)))
         rows.append({"quarter": q, "low": low, "expected": expected, "high": high, "sd": sd,
                      "high_uncertainty": int(flag), "note": "; ".join(reasons)})
-    return rows, b, s, resid
+    return rows, b, s, resid, events, event_qs
 
 
 def load_cpi(raw_dir, as_of):
@@ -111,9 +136,10 @@ def main():
 
     rows = []
     for line in TOY_LINES:
-        reg, b, s, resid = regression(demand[line], targets)
-        log("{}: b0={:.0f} trend={:+.1f}/qtr Q2={:+.0f} Q3={:+.0f} Q4={:+.0f} s={:.0f} last-4 resid={}".format(
-            line, *b, s, [int(round(r)) for r in resid[-4:]]))
+        reg, b, s, resid, events, event_qs = regression(demand[line], targets, ONE_TIME_EVENTS.get(line, ()))
+        log("{}: b0={:.0f} trend={:+.1f}/qtr Q2={:+.0f} Q3={:+.0f} Q4={:+.0f}{} s={:.0f} last-4 resid={}".format(
+            line, *b[:5], "".join(" event[{}]={:+.0f}".format(eq, c) for eq, c in zip(event_qs, b[5:])),
+            s, [int(round(r)) for r in resid[-4:]]))
         for r in reg:
             rows.append(dict(r, toy_line=line, method="regression"))
         for q in targets:

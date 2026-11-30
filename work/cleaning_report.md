@@ -1,6 +1,6 @@
 # Cleaning report
 
-Run `20261130-095637_asof-2025-12` · data through **2025-12** · 36 order files in `data/raw/`
+Run `20261130-101315_asof-2025-12` · data through **2025-12** · 36 order files in `data/raw/`
 
 ## Reconciliation
 

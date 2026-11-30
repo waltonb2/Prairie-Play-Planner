@@ -127,9 +127,22 @@ def main():
     check("Galaxy Rangers flagged high uncertainty",
           reg[reg["toy_line"] == "Galaxy Rangers"]["high_uncertainty"].astype(bool).all())
     cr = plan.set_index(["toy_line", "quarter"])["critical_ratio"]
-    lower = all(cr[(l, qq)] < cr[(l, q2)] for l in TOY_LINES for qq in quarters if quarter_parts(qq)[1] == 4
-                for q2 in quarters if quarter_parts(q2)[1] != 4)
-    check("Q4 critical ratios are lower than Q1-Q3 (clearance loss > storage)", lower)
+    gaps = []
+    for l in TOY_LINES:
+        c = costs.loc[l]
+        cu = c["profit_per_unit"]
+        for qq in quarters:
+            co = c["storage_cost"] * (4 - quarter_parts(qq)[1]) + (c["unit_cost"] - c["discount_price"])
+            want = min(cu / (cu + co), 0.999) if cu > 0 else 0.0
+            if abs(cr[(l, qq)] - want) > 1e-9:
+                gaps.append("{} {} {:.4f} vs {:.4f}".format(l, qq, cr[(l, qq)], want))
+    check("critical ratios = Cu / (Cu + Co), Co per decision 12", not gaps, "; ".join(gaps[:3]))
+    events = {"Galaxy Rangers": ["one-time event 2025-07 to 2025-12", "2025Q3, 2025Q4 flagged"]}
+    for line, texts in events.items():
+        rows = reg[reg["toy_line"] == line]
+        noted = all(rows["note"].str.contains(t, regex=False).all() for t in texts)
+        check("{}: one flag per event quarter, noted, line flagged high uncertainty".format(line),
+              noted and rows["high_uncertainty"].astype(bool).all())
 
     # --- Priority ---
     rank = costs["priority_rank"].to_dict()

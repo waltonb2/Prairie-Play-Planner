@@ -7,8 +7,9 @@ Costs: latest FRED month at or before the run's data month (all 3 series present
   storage cost = storage_cost_per_unit_per_quarter x (CPI / Jan 2023 CPI)
   Prices and discount prices are taken as-is from toy_lines.csv.
 
-Targets (newsvendor, decision 10): critical ratio = Cu / (Cu + Co), Cu = profit per unit,
-Co = storage (Q1-Q3) or unit cost - discount price (Q4, cleared in January).
+Targets (newsvendor, decisions 10 and 12): critical ratio = Cu / (Cu + Co), Cu = profit per unit,
+Co = storage x quarters left until year-end + (unit cost - discount price), since a leftover
+that never sells is stored until year-end and cleared in January (Q4: just the clearance loss).
 Target stock = forecast quantile at the critical ratio; build = target - expected carry-in.
 
 Capacity (decision 8): in a backward pass, a quarter's excess over capacity is built one
@@ -75,6 +76,12 @@ def compute_costs(raw_dir, as_of):
     return costs, fred_month, ratio
 
 
+def leftover_cost(c, q):
+    """Co (decision 12): storage for each quarter until year-end, then the January clearance loss."""
+    quarters_left = 4 - quarter_parts(q)[1]   # Q1 -> 3, Q2 -> 2, Q3 -> 1, Q4 -> 0
+    return c["storage_cost"] * quarters_left + (c["unit_cost"] - c["discount_price"])
+
+
 def expected_leftover(stock, mu, sd):
     """E[(stock - D)+] for D ~ Normal(mu, sd)."""
     if sd <= 0:
@@ -92,7 +99,7 @@ def newsvendor(fc, costs, quarters):
         for q in quarters:
             f = fc[(line, q)]
             cu = c["profit_per_unit"]
-            co = (c["unit_cost"] - c["discount_price"]) if is_q4(q) else c["storage_cost"]
+            co = leftover_cost(c, q)
             if cu <= 0:
                 cr = 0.0
             elif co <= 0:
