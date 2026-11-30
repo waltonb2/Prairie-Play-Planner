@@ -175,3 +175,9 @@ Expected results are exactly as given.
   checked as the full clean-step log sequence plus no plan file and no repo changes; C5 also
   requires ORD-900011 to be absent from the clean output (the cleaner drops >1,000 and flags it).
 - Not run yet, per the user. Committed; push awaiting approval.
+
+## 2026-11-30 — HW4 evals run
+Ran the cleaner on the 5 eval inputs and showed the raw output with no verdicts. The user wrote
+verdicts first: PASS for C2, C3 and C4. Then `evals/checks/check_cleaning_evals.py` ran: all 5
+PASS, exit 0, guard unchanged. The human and script verdicts agree on C2–C4. Both are recorded in
+`evals/results.md`. Not committed yet.
