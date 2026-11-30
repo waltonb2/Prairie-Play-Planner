@@ -141,3 +141,7 @@ Decisions for the `/plan-quarter` workflow. These answer the open questions in `
    *Why:* when capacity is short, this order maximizes profit. At base costs the margins are about
    $10.9, $9.3, $7.3 and $5.9 per unit. Listing unfilled orders keeps customer and relationship
    calls in the manager's hands.
+
+## 2026-11-29 — CPI download hand-checked
+On 2026-11-29 the user hand-checked `data/raw/fred_CPIAUCSL.csv` against the FRED website, and
+it matched: 2023-01 = 300.420. All 3 FRED files have now been hand-checked.

@@ -53,4 +53,5 @@ regression forecast vs the 3-year-average baseline, latest FRED costs, month-by-
 ("Design decisions"), checked the priority order against `toy_lines.csv` (margins about BB $10.9,
 GR $9.3, TT $7.3, SS $5.9), and moved the questions to "Resolved" in `work/handoff.md`.
 Pushed as `7f019ee`. Then added the `AGENTS.md` exception allowing unchanged copies from
-`data/incoming/` into `data/raw/`. Still open: `fred_CPIAUCSL.csv` not hand-checked.
+`data/incoming/` into `data/raw/`. Then the user hand-checked `fred_CPIAUCSL.csv` (2023-01 = 300.420, matched), logged in
+`decisions.md`. No open questions remain in the handoff.

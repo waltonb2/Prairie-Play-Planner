@@ -37,4 +37,4 @@ expects to be asked before every push.
 - **Capacity priority:** profit per unit (BB, GR, TT, SS). Unfilled orders are listed for the manager to override.
 
 ## Open questions
-- `fred_CPIAUCSL.csv` has not been hand-checked.
+None. All 3 FRED files were hand-checked (CPI on 2026-11-29).
