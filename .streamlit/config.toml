@@ -1,0 +1,3 @@
+# Dashboard for Dana: hide developer controls such as the Deploy button (decision 15).
+[client]
+toolbarMode = "minimal"

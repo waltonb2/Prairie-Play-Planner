@@ -210,3 +210,34 @@ Installed the official Chrome DevTools MCP server at user scope, following its d
 `--no-usage-statistics`. `claude mcp get chrome-devtools` shows ✔ Connected (stdio, npx).
 Why we chose it and what permissions it has are logged in `decisions.md`. It hasn't been used on
 the dashboard yet. Committed and pushed with the user's approval.
+
+## 2026-11-30 — Dashboard fixes checked in the browser; decision 15
+**This session was recovered from the files, without the chat history.** The previous session's
+dashboard work was uncommitted and missing from this log. Its state was rebuilt from
+`git status`/`git diff`, `.streamlit/config.toml`, `work/evidence/` and this log.
+
+Checked the user's four dashboard fixes against the running app (`localhost:8502`) with the
+Chrome DevTools MCP:
+1. **Top-3 "Where you'll run short" box under the build table:** done. It shows Splash Squad
+   Oct–Dec (2,389), Splash Squad Jul–Sep (535) and Galaxy Rangers Jul–Sep (256), with "Biggest 3
+   of 8".
+2. **Phone width (390 px):** done. There is no horizontal scroll, all 4 tables fit their column,
+   and the charts are 358×260 px with two-line quarter labels.
+3. **No developer clutter:** done. "Show data" has only Quarter, Series and Toys, and there's no
+   Deploy button, no developer options in the ⋮ menu, no "(index)" and no run_id on the page.
+   - Left as is: "Show data" still has an unlabeled 0–7 row-number column. Making Quarter the
+     index broke all 4 charts ("undefined" on the x-axis), so that change was reverted, and
+     re-verified that every chart shows its 4 quarters.
+4. **Caption:** done. It reads "This plan uses orders through March 2026. It is the latest plan
+   the system has run (made 30 November 2026)."
+
+There are no console errors, only Vega version and render warnings. The "after" screenshots were
+retaken: `work/evidence/2026-11-30-dashboard-{desktop,phone}-after.png`. Decision 15 has been
+added to `decisions.md`. `app.py` is unchanged from the previous session's version. Not
+committed; awaiting the user's approval.
+Then, at the user's request, `toolbarMode` was changed from "viewer" to "minimal", which removes the ⋮
+menu as well, and decision 15 was updated. The change was checked on a second copy of the app
+(`localhost:8503`, since the config is only read at startup): no menu and no Deploy button, all 4
+charts draw, and there's no horizontal scroll at 390 px. The "after" screenshots were retaken
+there. The server on 8502 still uses the old config until it is restarted. Committed and pushed
+with the user's approval.

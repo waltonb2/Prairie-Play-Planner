@@ -6,6 +6,7 @@ Reads the latest run in output/planner.db (read-only) and shows the build decisi
 """
 
 import datetime as dt
+import html
 import sqlite3
 from pathlib import Path
 
@@ -22,6 +23,42 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 COLORS = {"light": ("#257de0", "#f47230"), "dark": ("#338ced", "#e76624")}
 
 st.set_page_config(page_title="Prairie Play build plan", page_icon="🧸", layout="centered")
+
+# Plain tables that fit the page width (headings wrap instead of hiding columns at phone width),
+# with no toolbar or hidden index column. Colors inherit from the Streamlit theme.
+st.markdown("""<style>
+.pp-table {width: 100%; border-collapse: collapse; font-size: 0.875rem; margin: 0 0 0.5rem 0;}
+.pp-table th, .pp-table td {padding: 0.4rem 0.5rem; border-bottom: 1px solid rgba(128,128,128,0.3);
+  text-align: left; vertical-align: bottom;}
+.pp-table th {font-weight: 600; line-height: 1.2;}
+.pp-table td.num, .pp-table th.num {text-align: right;}
+.pp-table td.num {white-space: nowrap;}
+.pp-table tr.total td {font-weight: 600;}
+/* Less empty space above the title, so the build table and the shortages fit on a phone's first screen. */
+.block-container, [data-testid="stMainBlockContainer"] {padding-top: 2.5rem;}
+@media (max-width: 640px) {
+  .pp-table {font-size: 0.8125rem;}
+  .pp-table th, .pp-table td {padding: 0.35rem 0.3rem;}
+  h1 {font-size: 2rem !important; padding-top: 0 !important;}
+}
+</style>""", unsafe_allow_html=True)
+
+
+def html_table(df, num_cols=(), total_last=False):
+    """Render a DataFrame (already formatted as text) as a plain table. A space in a heading
+    becomes a line break so quarter headings ('Apr–Jun 2026') wrap on narrow screens."""
+    def th(c):
+        cls = ' class="num"' if c in num_cols else ""
+        return "<th{}>{}</th>".format(cls, html.escape(str(c)).replace(" 20", "<br>20"))
+
+    rows = []
+    for i, (_, r) in enumerate(df.iterrows()):
+        cls = ' class="total"' if total_last and i == len(df) - 1 else ""
+        cells = "".join('<td{}>{}</td>'.format(' class="num"' if c in num_cols else "", html.escape(str(r[c])))
+                        for c in df.columns)
+        rows.append("<tr{}>{}</tr>".format(cls, cells))
+    st.markdown('<table class="pp-table"><thead><tr>{}</tr></thead><tbody>{}</tbody></table>'.format(
+        "".join(th(c) for c in df.columns), "".join(rows)), unsafe_allow_html=True)
 
 
 def quarter_label(q):
@@ -82,9 +119,11 @@ labels = [quarter_label(q) for q in quarters]
 expected = summary.loc["simulated (expected profit)"]
 
 # --- The decision -------------------------------------------------------------
+data_month = month_label(run["as_of_month"])
+made_on = dt.datetime.fromisoformat(run["created_at"]).strftime("%-d %B %Y")
 st.title("Build plan")
-st.caption("Data through: **{}** · Plan made: **{}**".format(
-    month_label(run["as_of_month"]), dt.datetime.fromisoformat(run["created_at"]).strftime("%-d %B %Y")))
+st.caption("This plan uses orders through **{}**. It is the latest plan the system has run (made {}).".format(
+    data_month, made_on))
 
 st.subheader("Build this many of each toy, by quarter")
 builds = (plan.pivot_table(index="toy_line", columns="quarter", values="build", aggfunc="sum")
@@ -93,8 +132,19 @@ builds.loc["Total"] = builds.sum()
 table = builds.rename(columns=dict(zip(quarters, labels))).map(lambda v: "{:,.0f}".format(v))
 table.index.name = "Toy"
 table.columns.name = None
-st.dataframe(table, width="stretch")
+html_table(table.reset_index(), num_cols=labels, total_last=True)
 st.caption("The factory can make 21,600 toys a quarter in total.")
+
+short = plan[(plan["unfilled"] >= SHORTAGE_MIN) | (plan["capacity_cut"] > 0)].copy()
+short = short.sort_values("unfilled", ascending=False)
+with st.container(border=True):
+    st.markdown("**Where you'll run short**")
+    if short.empty:
+        st.markdown("No toy is expected to run short by {} or more in any quarter.".format(SHORTAGE_MIN))
+    else:
+        st.markdown("\n".join("- **{}**, {}: about {:,.0f} orders unfilled".format(
+            r["toy_line"], quarter_label(r["quarter"]), r["unfilled"]) for _, r in short.head(3).iterrows()))
+        st.caption("Biggest {} of {}. Full list below.".format(min(3, len(short)), len(short)))
 lowest = costs.sort_values("profit_per_unit")["toy_line"].iloc[0] if not costs.empty else None
 for q in quarters:
     full = plan.loc[plan["quarter"] == q, "build"].sum() >= CAPACITY - 0.5
@@ -106,34 +156,43 @@ for q in quarters:
 st.metric("Expected profit over these four quarters", "${:,.0f}".format(expected["profit"]))
 low, high = summary.loc["all low", "profit"], summary.loc["all high", "profit"]
 st.caption("If every toy sells at the low end of its range: \\${:,.0f}. At the high end: \\${:,.0f}.".format(low, high))
+csv = builds.rename(columns=dict(zip(quarters, labels))).round().astype(int)
+csv.index.name = "Toy"
+st.download_button("Download the build plan (CSV)", csv.to_csv().encode("utf-8"),
+                   file_name="build_plan_orders_through_{}.csv".format(run["as_of_month"]), mime="text/csv")
 
 # --- Builds vs demand -----------------------------------------------------------
 st.subheader("What we'll build vs. what customers are expected to order")
+st.caption("Number of toys per quarter, for each toy.")
 theme = "dark" if getattr(getattr(st.context, "theme", None), "type", None) == "dark" else "light"
 c_build, c_demand = COLORS[theme]
-chart_df = pd.concat([
-    plan.assign(series="We'll build", value=plan["build"]),
-    plan.assign(series="Expected orders", value=plan["demand_expected"]),
-])
-chart_df["Quarter"] = chart_df["quarter"].map(quarter_label)
-chart_df["Toys"] = chart_df["value"].round()
 order = ["We'll build", "Expected orders"]
 for toy in TOYS:
-    d = chart_df[chart_df["toy_line"] == toy]
+    p = plan[plan["toy_line"] == toy]
+    # Only the three columns Dana needs, so the chart's "Show data" view has no database columns.
+    d = pd.concat([
+        pd.DataFrame({"Quarter": p["quarter"].map(quarter_label), "Series": order[0], "Toys": p["build"]}),
+        pd.DataFrame({"Quarter": p["quarter"].map(quarter_label), "Series": order[1], "Toys": p["demand_expected"]}),
+    ], ignore_index=True)
+    d["Toys"] = d["Toys"].round().astype(int)
     chart = (
-        alt.Chart(d, title=alt.TitleParams(toy, anchor="start", fontSize=15))
+        alt.Chart(d, title=alt.TitleParams(toy, anchor="start", fontSize=15, offset=8))
         .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4, stroke=None)
         .encode(
-            x=alt.X("Quarter:N", sort=labels, title=None, axis=alt.Axis(labelAngle=0, ticks=False, domain=False)),
-            xOffset=alt.XOffset("series:N", sort=order, scale=alt.Scale(paddingInner=0.12)),
-            y=alt.Y("Toys:Q", title="Toys", axis=alt.Axis(grid=True, gridOpacity=0.25, domain=False, ticks=False,
-                                                         tickCount=4, format=",.0f")),
-            color=alt.Color("series:N", sort=order, scale=alt.Scale(domain=order, range=[c_build, c_demand]),
-                            legend=alt.Legend(title=None, orient="top", direction="horizontal")),
-            tooltip=[alt.Tooltip("Quarter:N"), alt.Tooltip("series:N", title=" "),
+            x=alt.X("Quarter:N", sort=labels, title=None,
+                    axis=alt.Axis(labelAngle=0, ticks=False, domain=False, labelOverlap=False,
+                                  labelExpr="split(datum.label, ' ')", labelFontSize=12)),
+            xOffset=alt.XOffset("Series:N", sort=order, scale=alt.Scale(paddingInner=0.12)),
+            y=alt.Y("Toys:Q", title=None, axis=alt.Axis(grid=True, gridOpacity=0.25, domain=False, ticks=False,
+                                                       tickCount=4, format=",.0f", labelFontSize=12)),
+            color=alt.Color("Series:N", sort=order, scale=alt.Scale(domain=order, range=[c_build, c_demand]),
+                            legend=alt.Legend(title=None, orient="top", direction="horizontal", labelFontSize=12)),
+            tooltip=[alt.Tooltip("Quarter:N"), alt.Tooltip("Series:N", title=" "),
                      alt.Tooltip("Toys:Q", format=",.0f")],
         )
-        .properties(height=190)
+        .properties(height=260, width="container",
+                    autosize=alt.AutoSizeParams(type="fit", contains="padding"),
+                    usermeta={"embedOptions": {"actions": False}})  # no View Source / Vega Editor menu
         .configure_view(stroke=None)
     )
     st.altair_chart(chart, use_container_width=True)
@@ -145,12 +204,11 @@ with st.expander("Show these numbers as a table"):
     t["We'll build"] = t["build"].map("{:,.0f}".format)
     t["Expected orders"] = t["demand_expected"].map("{:,.0f}".format)
     t["Toy"] = pd.Categorical(t["Toy"], TOYS, ordered=True)
-    st.dataframe(t.sort_values(["Toy", "quarter"])[["Toy", "Quarter", "We'll build", "Expected orders"]],
-                 hide_index=True, width="stretch")
+    html_table(t.sort_values(["Toy", "quarter"])[["Toy", "Quarter", "We'll build", "Expected orders"]],
+               num_cols=("We'll build", "Expected orders"))
 
 # --- Where you'll run short ---------------------------------------------------------
 st.subheader("Where you'll run short")
-short = plan[(plan["unfilled"] >= SHORTAGE_MIN) | (plan["capacity_cut"] > 0)].copy()
 if short.empty:
     st.write("The plan expects to fill nearly every order. No toy is expected to run short by "
              "{} or more in any quarter.".format(SHORTAGE_MIN))
@@ -159,15 +217,13 @@ else:
              "and quarters where orders are expected to go unfilled. The plan leaves the lowest-profit "
              "toys short first. If a customer matters more than the profit difference, you can change "
              "the build for that quarter.")
-    short["Toy"] = pd.Categorical(short["toy_line"], TOYS, ordered=True)
-    short = short.sort_values("unfilled", ascending=False)
     view = pd.DataFrame({
         "Toy": short["toy_line"],
         "Quarter": short["quarter"].map(quarter_label),
-        "Orders expected to go unfilled": short["unfilled"].map("{:,.0f} toys".format),
-        "Share of expected orders": (short["unfilled"] / short["demand_expected"]).map("{:.1%}".format),
+        "Orders expected to go unfilled": ["{:,.0f} ({:.0%} of orders)".format(u, u / e) if e else "{:,.0f}".format(u)
+                                           for u, e in zip(short["unfilled"], short["demand_expected"])],
     })
-    st.dataframe(view, hide_index=True, width="stretch")
+    html_table(view, num_cols=("Orders expected to go unfilled",))
     worst = short.iloc[0]
     st.caption("Biggest gap: {} in {}, about {:,.0f} of {:,.0f} expected orders. Stock built earlier for "
                "that quarter is likely to sell out before it arrives (see the last section).".format(
@@ -192,13 +248,14 @@ for toy in flagged:
         msg += " We can't yet tell whether the hit is over. Treat these numbers as a range, not a promise."
     st.warning(msg, icon="⚠️")
     r = reg[reg["toy_line"] == toy].sort_values("quarter")
-    st.dataframe(pd.DataFrame({
+    rng = ["Could be as low as", "Most likely", "Could be as high as", "Usual company method"]
+    html_table(pd.DataFrame({
         "Quarter": r["quarter"].map(quarter_label),
-        "Could be as low as": r["low"].map("{:,.0f}".format),
-        "Most likely": r["expected"].map("{:,.0f}".format),
-        "Could be as high as": r["high"].map("{:,.0f}".format),
-        "Usual company method": [("{:,.0f}".format(base[(toy, q)]) if (toy, q) in base else "–") for q in r["quarter"]],
-    }), hide_index=True, width="stretch")
+        rng[0]: r["low"].map("{:,.0f}".format),
+        rng[1]: r["expected"].map("{:,.0f}".format),
+        rng[2]: r["high"].map("{:,.0f}".format),
+        rng[3]: [("{:,.0f}".format(base[(toy, q)]) if (toy, q) in base else "–") for q in r["quarter"]],
+    }), num_cols=rng)
     st.caption("The usual company method (3-year average plus inflation) includes the 2025 hit, which is why "
                "it is often higher. Low and high cover about 8 in 10 likely outcomes.")
 
@@ -215,4 +272,4 @@ st.markdown(
     "first, so the shortage can land in a later quarter than planned.\n"
     "- **The plan starts from an empty warehouse.** We have no inventory records, so it assumes nothing "
     "is in stock today.".format(month_label(run["as_of_month"])))
-st.caption("Plan {} · source: output/planner.db".format(run["run_id"]))
+st.caption("This plan was made on {} from orders through {}.".format(made_on, data_month))

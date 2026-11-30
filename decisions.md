@@ -327,3 +327,43 @@ using the Claude Code command from its docs (`docs/client-configurations.md`), p
   - It still checks npm for updates, because `@latest` is fetched each time it starts.
   - Performance tools may send trace URLs to Google's CrUX API. That is harmless for
     `localhost`; `--no-performance-crux` would turn it off.
+
+## 2026-11-30 — Decision 15: dashboard fixes after the browser review
+15. **The dashboard is cleaned up for Dana in four ways, and its developer controls are hidden.**
+    These are the four fixes the user listed after reviewing the dashboard in Chrome:
+    1. **A top-3 "Where you'll run short" box under the build table.** It lists the 3 biggest
+       shortages under decision 13's rule, says "Biggest 3 of N", and points to the full list
+       further down. *Why:* on a phone, the full shortage section is several screens down.
+    2. **Phone width:**
+       - The tables are plain HTML tables (`html_table()` in `app.py`) instead of `st.dataframe`,
+         so they fit the page width. The quarter headings wrap ("Apr–Jun / 2026"), so no column is
+         cut off.
+       - The charts are full width and 260 px tall at every width. Their axis labels are on two
+         lines and 12 px.
+       - There's less empty space above the title, so the build table and the shortage box fit
+         on the first screen.
+    3. **No developer clutter:**
+       - Each chart's data holds only Quarter, Series and Toys, so its "Show data" view has no
+         database columns.
+       - The Vega "View source / Open in editor" menu is off.
+       - Tables have no index column or toolbar.
+       - No run_id appears anywhere on the page.
+       - `.streamlit/config.toml` sets `toolbarMode = "minimal"`, so the header has no ⋮ menu
+         and no Deploy button at all.
+         **User change, 2026-11-30:** this was first `"viewer"`, which hid the Deploy button and
+         the developer options but kept a ⋮ menu with Rerun, Settings, Print and Record a
+         screencast. The user chose `"minimal"` to remove that menu too. To reload the data,
+         Dana refreshes the browser page.
+    4. **A caption under the title:** "This plan uses orders through March 2026. It is the latest
+       plan the system has run (made …)". The month and date come from the run that is shown.
+
+    *Why:* Dana reads this on a phone and isn't a developer. Anything she can't act on gets in
+    her way.
+    **Known limit:** the chart's "Show data" grid still has an unlabeled row-number column (0–7).
+    Streamlit 1.50 sends the chart's DataFrame with its index, and making Quarter the index broke
+    the charts (Vega loses the field), so that change was reverted. The header is blank, not
+    "(index)".
+    **Evidence:** before and after screenshots, desktop (1280 px) and phone (390 px), are in
+    `work/evidence/2026-11-30-dashboard-*.png`. The "after" ones were taken with the Chrome
+    DevTools MCP, with `toolbarMode = "minimal"`. They come from a second copy of the app on
+    `localhost:8503`, because the config is only read when Streamlit starts.
