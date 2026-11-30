@@ -133,8 +133,8 @@ Decisions for the `/plan-quarter` workflow. These answer the open questions in `
    file.** Holding out 2026 also lets us test forecast accuracy against the baseline.
    *Why:* this acts out month-by-month arrival of new data. The 2026 months not yet copied work as
    a true out-of-sample test.
-   *Follow-up:* `AGENTS.md` says only the two scripts may create files in `data/raw/`. That rule needs
-   a third exception for this copy step (copy only, never overwrite).
+   *Follow-up (done 2026-11-29):* `AGENTS.md` now allows files from `data/incoming/` to be copied
+   into `data/raw/` unchanged, never edited.
 8. **Capacity priority: highest profit per unit first. The order is Block Builders, Galaxy
    Rangers, Turbo Trucks, Splash Squad. The dashboard lists unfilled orders so the manager can
    override.**

@@ -44,3 +44,13 @@ After `/clear`, a fresh session read only `AGENTS.md` and `work/handoff.md` and 
 summarized the project, what's built, the next steps (design the `/plan-quarter` workflow, then
 the Milestone 2 rough design) and the open questions. Screenshot:
 `work/evidence/2026-11-18-fresh-start.png`.
+
+## 2026-11-29 — Design decisions recorded
+The user settled the 8 open design questions for `/plan-quarter`: rolling 4-quarter plan,
+leftovers carried with storage and cleared in January, cleaning rules, orders as true demand,
+regression forecast vs the 3-year-average baseline, latest FRED costs, month-by-month copy from
+`data/incoming/`, and profit-per-unit capacity priority. Logged them in `decisions.md`
+("Design decisions"), checked the priority order against `toy_lines.csv` (margins about BB $10.9,
+GR $9.3, TT $7.3, SS $5.9), and moved the questions to "Resolved" in `work/handoff.md`.
+Pushed as `7f019ee`. Then added the `AGENTS.md` exception allowing unchanged copies from
+`data/incoming/` into `data/raw/`. Still open: `fred_CPIAUCSL.csv` not hand-checked.

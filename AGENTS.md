@@ -19,4 +19,5 @@ that maximize expected profit.
 ## Rules
 - **Never edit files in `data/raw/`.** Treat raw data as read-only; write any cleaned or derived data to `work/` or `output/`.
   The exceptions: `scripts/generate_data.py` (synthetic data) and `scripts/download_fred.py` (`data/raw/fred_*.csv`) may create files in `data/raw/`. Both refuse to overwrite without `--force`.
+  Also, files from `data/incoming/` may be copied into `data/raw/` unchanged, but never edited (see decision 7 of the 2026-11-29 design decisions in `decisions.md`).
 - `work/generated_mess_log.csv` is the answer key for injected data problems. Use it only in checks, never in cleaning or planning code.

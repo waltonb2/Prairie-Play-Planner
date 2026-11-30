@@ -38,4 +38,3 @@ expects to be asked before every push.
 
 ## Open questions
 - `fred_CPIAUCSL.csv` has not been hand-checked.
-- `AGENTS.md` needs an exception allowing the incoming-to-raw copy step (decision 7).
