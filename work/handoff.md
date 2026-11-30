@@ -21,20 +21,21 @@ expects to be asked before every push.
 
 ## Next
 1. Design the `/plan-quarter` workflow: the steps from raw files to a recommendation, and what
-   each step reads and writes.
+   each step reads and writes. Build it on the 2026-11-29 design decisions in `decisions.md`.
 2. Write the Milestone 2 rough design (a plan first, no code until approved).
 
+## Resolved 2026-11-29 (see "Design decisions" in `decisions.md`)
+- **Which quarter:** a rolling 4-quarter plan, re-planned each time a new month arrives.
+- **Leftovers:** carry over with storage cost each quarter. Clear at the discount price in January.
+- **Cleaning rules:** a fixed set of rules (dedupe, drop and log, fix from known spellings, review
+  flags, stop on schema errors).
+- **Demand vs sales:** confirmed orders = true demand. Hidden demand is noted as a limitation.
+- **Forecast:** a regression per line (trend + quarter effect) against the 3-year average + inflation
+  baseline. Galaxy Rangers' hit is kept, with a wide range.
+- **Cost outlook:** latest FRED values, no projection.
+- **`data/incoming/`:** copy one month at a time into `data/raw/`. The months not yet copied are the holdout.
+- **Capacity priority:** profit per unit (BB, GR, TT, SS). Unfilled orders are listed for the manager to override.
+
 ## Open questions
-- **Which quarter to plan?** Data runs to Oct 2026. Is the target Q4 2026 (one month in) or Q1 2027?
-- **Leftovers:** at quarter end, are they sold at the discount price, or stored to the next quarter
-  at the storage cost? Or should the planner choose between the two?
-- **Cleaning rules:** drop duplicates by `order_id`? Assign late orders by `order_date`, not by
-  file? Drop rows with a missing, negative or extreme quantity, or flag them? Fix misspelled toy
-  names by mapping them back?
-- **Demand vs sales:** past Q4 orders exceed capacity. Do we treat orders as true demand
-  (uncensored)? The generator does.
-- **Forecast method:** seasonal average with a trend? How do we treat the Galaxy Rangers 2025
-  hit (a one-off or a new level)? How do we express demand uncertainty for expected profit?
-- **Cost outlook:** use the latest index month as-is, or project indexes forward to the planned quarter?
-- **Role of `data/incoming/`:** holdout for testing forecasts, or new data to plan with?
 - `fred_CPIAUCSL.csv` has not been hand-checked.
+- `AGENTS.md` needs an exception allowing the incoming-to-raw copy step (decision 7).

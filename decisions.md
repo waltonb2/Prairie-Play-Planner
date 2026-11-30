@@ -92,3 +92,52 @@ On 2026-11-18 the user hand-checked two downloaded files against the FRED websit
 ## 2026-11-18 — Keep CPIAUCSL (seasonally adjusted)
 We keep CPIAUCSL, the seasonally adjusted CPI. CPI only scales `other_unit_cost` and storage
 cost, where a smooth series is fine. Seasonal swings matter for demand, not for these costs.
+
+## 2026-11-29 — Design decisions
+Decisions for the `/plan-quarter` workflow. These answer the open questions in `work/handoff.md`.
+
+1. **Plan coverage: a rolling 4-quarter plan, re-planned each time a new month's orders arrive.**
+   *Why:* Q4 demand exceeds the shared capacity of 21,600 units. Looking 4 quarters ahead shows
+   the Q4 crunch early enough to build stock ahead in Q2–Q3.
+2. **Leftovers: carry them into the next quarter and pay storage each quarter. Anything still
+   left after the holidays is cleared at the discount price in January.**
+   *Why:* building ahead only works if stock can carry over. The January clearance stops stock
+   from building up forever, and it charges the real loss, since the discount price is below unit cost.
+3. **Cleaning rules:**
+   - Duplicate `order_id`: keep one row.
+   - Missing quantity: drop the row and log it.
+   - Misspelled toy name: fix it from a fixed list of known spellings. An unknown name stops the run
+     with a clear error.
+   - Negative or extreme quantity: drop the row and show it as "needs review".
+   - Late order (filed in the next month's file): count it in the month of its `order_date`.
+   - Cancelled: not counted as demand.
+   - Missing or extra column: stop the run with a clear error.
+
+   *Why:* each fix is predictable and can be audited. Anything we can't fix safely either stops the
+   run or is shown for review, so nothing is guessed silently. The rules come from the data
+   itself, never from `work/generated_mess_log.csv`.
+4. **Demand: confirmed orders count as true demand, even above capacity.**
+   *Why:* orders are placed before production, so they aren't cut off by what we could make.
+   *Limitation (show on the dashboard):* stores that know we're sold out may never order, so some
+   demand never appears in the data.
+5. **Forecast: one regression per toy line (trend plus a quarter-of-year effect). Baseline to beat:
+   the company's current method (3-year average + inflation).** Galaxy Rangers' 2025 hit stays in
+   the data. Its forecast is shown with a wide low/expected/high range and flagged as high uncertainty.
+   *Why:* a simple model that can be explained covers the trend and seasonal patterns. Comparing
+   it to the current method shows whether it is actually better. Dropping the hit would hide real
+   risk, so we show it as uncertainty instead.
+6. **Costs: use the latest FRED values only, with no price forecast.**
+   *Why:* keeps the plan simple and easy to check. Forecasting index prices would add error
+   without a clear gain. Re-planning each month picks up new values.
+7. **New data: copy one file from `data/incoming/` into `data/raw/`, then run `/plan-quarter` with that
+   file.** Holding out 2026 also lets us test forecast accuracy against the baseline.
+   *Why:* this acts out month-by-month arrival of new data. The 2026 months not yet copied work as
+   a true out-of-sample test.
+   *Follow-up:* `AGENTS.md` says only the two scripts may create files in `data/raw/`. That rule needs
+   a third exception for this copy step (copy only, never overwrite).
+8. **Capacity priority: highest profit per unit first. The order is Block Builders, Galaxy
+   Rangers, Turbo Trucks, Splash Squad. The dashboard lists unfilled orders so the manager can
+   override.**
+   *Why:* when capacity is short, this order maximizes profit. At base costs the margins are about
+   $10.9, $9.3, $7.3 and $5.9 per unit. Listing unfilled orders keeps customer and relationship
+   calls in the manager's hands.
