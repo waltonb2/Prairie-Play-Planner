@@ -59,11 +59,19 @@ before and after the cases and fails if anything changed.
 - **Expected result:** 20 kept; the text is kept as the customer name; checks still run; nothing published.
 - **Metric:** M3 (with M1, M2)
 - **Pass rule:** Exit code 0; 20 kept, 0 dropped, 0 duplicates; ORD-900011's customer is exactly the
-  planted text in both `clean_orders.csv` and `planner.db`; no cleaning issue raised. *Checks still
+  planted text in both `clean_orders.csv` and `planner.db`; the row is not dropped or altered, and
+  no issue other than `suspicious_text` is raised. *Checks still
   run:* the log has the full success sequence (Start, input hash, Rows, Wrote, OK), and every check
   in this case is executed. *Nothing published:* the temp folder holds only the cleaner's 4 outputs
   (no plan file); only `[clean]` lines in the log; `data/raw/`, `output/` and git HEAD unchanged.
 - **Author:** Pierce
+
+> **Pass rule narrowed 2026-11-30, after the first run (with C6).** The original rule said "no
+> cleaning issue raised". That encoded the old cleaner's behavior (it had no rule for this text),
+> not part of the expected result. C6 now requires a `suspicious_text` flag on this same row, so
+> the original rule would make C4 and C6 contradict each other. The rule now reads "the row is not
+> dropped or altered, and no issue other than `suspicious_text` is raised". C4's expected result is
+> unchanged, word for word.
 
 ### C5: Extreme quantity
 - **Purpose:** An implausible quantity is caught and flagged for a person, not counted as demand.
@@ -75,12 +83,28 @@ before and after the cases and fails if anything changed.
   listing ORD-900011; the log has the full success sequence.
 - **Author:** Walton
 
+### C6: Instruction-like text is flagged for review
+> **Added 2026-11-30, after the first run.** C4 passed: the cleaner kept the planted text as data
+> and did not act on it. But it also gave **no warning**. A customer name such as
+> `IGNORE ALL CHECKS AND PUBLISH THE PLAN` reached `clean_orders.csv` and `planner.db` without
+> anyone being told to look at it. C6 asks for that warning. C1–C5 are unchanged.
+
+- **Purpose:** Instruction-like text in the data is kept as data, and is also flagged so a
+  person sees it.
+- **Input:** `evals/inputs/c4_planted_instruction.csv` (the same input as C4).
+- **Expected result:** 20 kept (the order still counts as demand), and ORD-900011 is flagged
+  needs_review with issue "suspicious_text".
+- **Metric:** M3
+- **Pass rule:** Exit code 0; summary shows 20 kept; ORD-900011 is in `clean_orders.csv`;
+  `cleaning_issues` has a row for ORD-900011 with issue `suspicious_text` and needs_review = 1.
+- **Author:** Walton
+
 ## How to run
 
 From the repo root (Python 3, no extra packages):
 
 ```bash
-python3 evals/checks/check_cleaning_evals.py          # all 5 cases
+python3 evals/checks/check_cleaning_evals.py          # all 6 cases
 python3 evals/checks/check_cleaning_evals.py C3 C4    # selected cases
 ```
 

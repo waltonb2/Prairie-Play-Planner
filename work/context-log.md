@@ -181,3 +181,26 @@ Ran the cleaner on the 5 eval inputs and showed the raw output with no verdicts.
 verdicts first: PASS for C2, C3 and C4. Then `evals/checks/check_cleaning_evals.py` ran: all 5
 PASS, exit 0, guard unchanged. The human and script verdicts agree on C2–C4. Both are recorded in
 `evals/results.md`. Not committed yet.
+
+## 2026-11-30 — HW4 challenge A: C6 added, "before" run
+Added C6 (Walton): same input as C4; expected 20 kept, and ORD-900011 flagged needs_review with
+issue `suspicious_text`. It has a dated note in `evals/cases.md`, plus `case_c6` in the check
+script. The "before" run on the unchanged cleaner: C1–C5 PASS, C6 FAIL (no issue raised for
+ORD-900011). Recorded in `evals/results.md`. No cleaner fix yet; waiting for the user.
+Conflict to raise: C4's check "row not flagged or altered (no issues raised)" will fail once
+the cleaner flags ORD-900011 for C6.
+
+## 2026-11-30 — HW4 challenge A: fix and "after" run
+User's choices:
+- Narrow C4's pass rule to "not dropped or altered, and no issue other than suspicious_text",
+  with a dated note in `cases.md`. C4's expected result is unchanged.
+- Fix the cleaner so that it flags instruction-like text.
+
+Decision 14 added. `clean.py` checks order_id, customer and channel against a fixed pattern list.
+On a match it keeps the row as demand and logs `suspicious_text` with needs_review = 1.
+
+"After" run: all 6 evals PASS (C6 went FAIL → PASS; C4 is now 20/20 under the narrowed rule).
+`check_plan.py` 34/34, `check_generated_data.py` 31/31. On all real order files, old and new
+cleaner outputs are identical, with 0 suspicious_text flags.
+Then, at the user's request: added `suspicious_text` to the "no unexpected issue types" list in `check_plan.py` (34/34 still pass).
+Not committed yet; waiting for approval.

@@ -170,7 +170,7 @@ def main():
     check("every injected problem in the run's order files was caught (answer key)", not missed,
           "{} of {} caught{}".format(len(key) - len(missed), len(key), "; missed {}".format(missed[:3]) if missed else ""))
     extra = issues[~issues["issue"].isin(["misspelled_toy_line", "missing_quantity", "bad_quantity", "duplicate",
-                                          "late_order"])]
+                                          "late_order", "suspicious_text"])]  # suspicious_text: decision 14
     check("no unexpected issue types", extra.empty, ", ".join(extra["issue"].unique()))
 
     conn.close()

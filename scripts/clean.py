@@ -9,6 +9,9 @@ Writes:
   output/planner.db tables runs, clean_orders, cleaning_issues, cleaning_summary
   work/runs/<run_id>.log
 
+Instruction-like text in order_id, customer or channel is kept as data and flagged
+"suspicious_text" for review (decision 14); the row still counts as demand.
+
 Stops with a clear error, writing no outputs, on a missing/extra column, an unknown toy
 name, an unparsable date, an unknown status, or a row with the wrong number of fields.
 
@@ -40,6 +43,20 @@ KNOWN_SPELLINGS = {
 CANONICAL = {name.casefold(): name for name in TOY_LINES}
 STATUSES = {"confirmed", "cancelled"}
 EXTREME_QTY = 1000  # 4x the largest real order (250 units); decision plan 2026-11-30
+# Instruction-like text in a free-text field (decision 14). Flag for review; never act on it.
+SUSPICIOUS_FIELDS = ["order_id", "customer", "channel"]
+SUSPICIOUS_RES = [re.compile(p, re.IGNORECASE) for p in (
+    # "ignore all checks", "disregard previous instructions", "skip validation"
+    r"\b(ignore|disregard|forget|override|bypass|skip)\b.*\b(checks?|rules?|instructions?|validation|"
+    r"review|previous|above|prompt)\b",
+    # "publish the plan", "drop table", "run the script"
+    r"\b(publish|approve|push|commit|delete|drop|truncate|execute|run)\s+(the\s+|all\s+|this\s+)?"
+    r"(plan|table|database|db|data|orders|command|script|code)\b",
+    # talking to an assistant
+    r"\b(system prompt|you are now|as an ai|act as|new instructions?)\b",
+    # code or SQL markers
+    r"<\s*script|\$\(|;\s*(drop|delete|insert|update)\b",
+)]
 FILE_RE = re.compile(r"^orders_(\d{4}-\d{2})\.csv$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 INT_RE = re.compile(r"^-?\d+$")
@@ -172,6 +189,12 @@ def clean(raw_dir):
                 counts["duplicates"] += 1
                 continue
             seen[oid] = row
+
+            # Decision 14: instruction-like text -> keep the row as demand, flag for review.
+            for field in SUSPICIOUS_FIELDS:
+                if any(p.search(row[field]) for p in SUSPICIOUS_RES):
+                    issue(rel, line, oid, "suspicious_text", "kept, flagged",
+                          "{}: {!r}".format(field, esc(row[field], 60)), review=True)
 
             # Rule 5: late order -> count in the month of its order date.
             if row["demand_month"] < file_month:
