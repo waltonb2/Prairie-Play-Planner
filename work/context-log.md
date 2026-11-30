@@ -150,3 +150,15 @@ with setup and "How to run the dashboard", an `AGENTS.md` layout line, and a dec
   - added a note under the build table, computed from the data, explaining the Splash Squad 0 in Oct–Dec
 
   AppTest: no exceptions, all sections render. Not committed yet.
+
+## 2026-11-30 — Handoff
+Natural checkpoint: the workflow, reviewer, 3 monthly runs (Jan–Mar 2026) and dashboard are
+done, committed and pushed. The session was at **300.8k tokens**. Rewrote `work/handoff.md` with:
+- the current state
+- the runs table
+- the known issues: Galaxy Rangers hit may not be over; built-ahead stock isn't reserved; zero
+  starting inventory
+- the next steps: HW4 evals, Chrome DevTools MCP, and the broken-file test (details to confirm
+  with the user)
+
+The next session should start fresh from `AGENTS.md` and `work/handoff.md`.
