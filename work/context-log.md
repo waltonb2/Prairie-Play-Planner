@@ -203,4 +203,10 @@ On a match it keeps the row as demand and logs `suspicious_text` with needs_revi
 `check_plan.py` 34/34, `check_generated_data.py` 31/31. On all real order files, old and new
 cleaner outputs are identical, with 0 suspicious_text flags.
 Then, at the user's request: added `suspicious_text` to the "no unexpected issue types" list in `check_plan.py` (34/34 still pass).
-Not committed yet; waiting for approval.
+Committed and pushed with the user's approval as `45e2f52`.
+
+## 2026-11-30 — Chrome DevTools MCP installed
+Installed the official Chrome DevTools MCP server at user scope, following its docs, with
+`--no-usage-statistics`. `claude mcp get chrome-devtools` shows ✔ Connected (stdio, npx).
+Why we chose it and what permissions it has are logged in `decisions.md`. It hasn't been used on
+the dashboard yet. Committed and pushed with the user's approval.

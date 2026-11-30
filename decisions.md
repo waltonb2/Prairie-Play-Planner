@@ -291,3 +291,39 @@ read-only. From top to bottom:
 - **Chart colors:** two series (blue for what we'll build, orange for expected orders), checked with
   the dataviz palette validator in light and dark mode. Orange is below 3:1 contrast on white, so
   the chart has a legend, tooltips and a table view.
+
+## 2026-11-30 — Chrome DevTools MCP server for testing the dashboard
+**Installed:** the official Chrome DevTools MCP server (https://github.com/ChromeDevTools/chrome-devtools-mcp),
+using the Claude Code command from its docs (`docs/client-configurations.md`), plus `--no-usage-statistics`:
+`claude mcp add chrome-devtools --scope user -- npx chrome-devtools-mcp@latest --no-usage-statistics`
+
+- **Why we chose it:** it tests the dashboard (`app.py`) in a real browser, which our app test
+  can't do. The Streamlit AppTest runs the script without a browser. It catches exceptions and
+  missing sections, but it can't see:
+  - the rendered page: layout at phone width, whether charts and tables actually draw
+  - console errors
+  - network requests
+  - what Dana sees on screen
+
+  With this server, Claude can open the running dashboard (`localhost:8501`) in Chrome, take
+  screenshots and page snapshots, resize to phone width and read the console.
+- **What permissions it has:**
+  - It runs locally (stdio, via `npx`) and starts its own Chrome. That Chrome uses its own
+    profile in `~/.cache/chrome-devtools-mcp/chrome-profile`, not the user's normal Chrome
+    profile, so it has none of the user's sign-ins or cookies.
+  - Its tools can navigate to any URL, click, fill and type in forms, upload files, run
+    JavaScript in the page (`evaluate_script`), read console messages and network requests,
+    take screenshots and snapshots, and run performance traces and Lighthouse audits.
+  - The project's docs warn that it "exposes content of the browser instance to the MCP clients
+    allowing them to inspect, debug, and modify any data in the browser". So it should only be
+    pointed at the local dashboard, never at sites holding personal or sensitive data.
+  - It doesn't read or write the project's files.
+  - Claude Code asks before each tool call unless a tool is allowed in the permission settings.
+    No tools are pre-allowed.
+- **Scope:** user scope (in `~/.claude.json`, as the docs instruct), so it isn't in the repo and
+  other clones don't get it.
+- **Data sent out:**
+  - Usage statistics (tool success rates, latency, environment) are off (`--no-usage-statistics`).
+  - It still checks npm for updates, because `@latest` is fetched each time it starts.
+  - Performance tools may send trace URLs to Google's CrUX API. That is harmless for
+    `localhost`; `--no-performance-crux` would turn it off.
