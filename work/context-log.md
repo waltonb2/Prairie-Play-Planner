@@ -113,3 +113,12 @@ Awaiting user approval to commit.
   on the same run: round 2's wording was FAIL (it didn't explain built-ahead units). Round 3 reworded
   it and added a "Pre-capacity build" column, and the reviewer agent (now loaded) gave PASS.
   Figures unchanged. Committed and pushed with the user's approval.
+
+## 2026-11-30 — `/plan-quarter orders_2026-02.csv`
+Run `20261130-105540_asof-2026-02` (plans 2026Q2–2027Q1).
+- 34 of 34 checks pass; reviewer PASS, no fix rounds
+- Expected profit $631,509; 1,058 units unfilled
+- Forecast unchanged from January, since Q1 2026 isn't complete yet. February's higher resin
+  costs lowered profit by about $2,700.
+
+Committed with the user's approval; push not yet approved.

@@ -1,0 +1,154 @@
+2026-11-30 10:55:40 [workflow] Start /plan-quarter orders_2026-02.csv
+2026-11-30 10:55:40 [workflow] Copy: data/incoming/orders_2026-02.csv -> data/raw/orders_2026-02.csv unchanged (sha256 fddd35415dc841b6)
+2026-11-30 10:55:40 [workflow] Step clean: start
+2026-11-30 10:55:40 [clean] Start: raw dir /Users/web2/Documents/Praire-Play-Planner/data/raw, 38 order files, data through 2026-02
+2026-11-30 10:55:40 [clean] input data/raw/orders_2023-01.csv sha256 6e6daf1511d315ab
+2026-11-30 10:55:40 [clean] input data/raw/orders_2023-02.csv sha256 a244a2f3be783c63
+2026-11-30 10:55:40 [clean] input data/raw/orders_2023-03.csv sha256 7f7b09c793cd35c9
+2026-11-30 10:55:40 [clean] input data/raw/orders_2023-04.csv sha256 9214693acec6d457
+2026-11-30 10:55:40 [clean] input data/raw/orders_2023-05.csv sha256 199fd7231ddc016f
+2026-11-30 10:55:40 [clean] input data/raw/orders_2023-06.csv sha256 79171cb0070d5b8b
+2026-11-30 10:55:40 [clean] input data/raw/orders_2023-07.csv sha256 6d88e0538f9b7ecc
+2026-11-30 10:55:40 [clean] input data/raw/orders_2023-08.csv sha256 3d194dc7217167c2
+2026-11-30 10:55:40 [clean] input data/raw/orders_2023-09.csv sha256 b050a7cfe893f578
+2026-11-30 10:55:40 [clean] input data/raw/orders_2023-10.csv sha256 044daaf856845ed6
+2026-11-30 10:55:40 [clean] input data/raw/orders_2023-11.csv sha256 5ec4a82019cf51d9
+2026-11-30 10:55:40 [clean] input data/raw/orders_2023-12.csv sha256 6ed64395feb1287a
+2026-11-30 10:55:40 [clean] input data/raw/orders_2024-01.csv sha256 5e4c22cd1200247f
+2026-11-30 10:55:40 [clean] input data/raw/orders_2024-02.csv sha256 bc8f0d07170eb5b0
+2026-11-30 10:55:40 [clean] input data/raw/orders_2024-03.csv sha256 a60255ba24956946
+2026-11-30 10:55:40 [clean] input data/raw/orders_2024-04.csv sha256 0960efc7beb58ab0
+2026-11-30 10:55:40 [clean] input data/raw/orders_2024-05.csv sha256 72f86bfe29e4d5cd
+2026-11-30 10:55:40 [clean] input data/raw/orders_2024-06.csv sha256 06ac4186d55ce28f
+2026-11-30 10:55:40 [clean] input data/raw/orders_2024-07.csv sha256 d9898a94e6a9d029
+2026-11-30 10:55:40 [clean] input data/raw/orders_2024-08.csv sha256 683ec4e4d66d37ed
+2026-11-30 10:55:40 [clean] input data/raw/orders_2024-09.csv sha256 8925f45320932d30
+2026-11-30 10:55:40 [clean] input data/raw/orders_2024-10.csv sha256 af86f7cb28078128
+2026-11-30 10:55:40 [clean] input data/raw/orders_2024-11.csv sha256 b754c844639c53de
+2026-11-30 10:55:40 [clean] input data/raw/orders_2024-12.csv sha256 4e0df531b04a4a2c
+2026-11-30 10:55:40 [clean] input data/raw/orders_2025-01.csv sha256 ba0784aa0f48a8f7
+2026-11-30 10:55:40 [clean] input data/raw/orders_2025-02.csv sha256 29d8a12f2c7609b5
+2026-11-30 10:55:40 [clean] input data/raw/orders_2025-03.csv sha256 2ac5f0bbcd5e866b
+2026-11-30 10:55:40 [clean] input data/raw/orders_2025-04.csv sha256 715e13725d4a936a
+2026-11-30 10:55:40 [clean] input data/raw/orders_2025-05.csv sha256 84e76b5d67954d6e
+2026-11-30 10:55:40 [clean] input data/raw/orders_2025-06.csv sha256 2278eea45df2db0b
+2026-11-30 10:55:40 [clean] input data/raw/orders_2025-07.csv sha256 48d1bfbf4ad071df
+2026-11-30 10:55:40 [clean] input data/raw/orders_2025-08.csv sha256 40a10a9a73d66e51
+2026-11-30 10:55:40 [clean] input data/raw/orders_2025-09.csv sha256 4436e06d58a7a9c7
+2026-11-30 10:55:40 [clean] input data/raw/orders_2025-10.csv sha256 a78a6e5c244b0769
+2026-11-30 10:55:40 [clean] input data/raw/orders_2025-11.csv sha256 ca6dba3570831500
+2026-11-30 10:55:40 [clean] input data/raw/orders_2025-12.csv sha256 6d4d41272261e1b9
+2026-11-30 10:55:40 [clean] input data/raw/orders_2026-01.csv sha256 2c530ff72dfd64b9
+2026-11-30 10:55:40 [clean] input data/raw/orders_2026-02.csv sha256 fddd35415dc841b6
+2026-11-30 10:55:40 [clean] Rows: 5841 raw, 5739 kept, 64 dropped, 38 duplicates removed, 33 need review
+2026-11-30 10:55:40 [clean] Issues: {'bad_quantity': 33, 'duplicate': 38, 'late_order': 31, 'missing_quantity': 31, 'misspelled_toy_line': 37}
+2026-11-30 10:55:40 [clean] Wrote work/clean_orders.csv, work/cleaning_report.md, output/planner.db
+2026-11-30 10:55:40 [clean] OK in 0.1s
+2026-11-30 10:55:40 [workflow] Step clean: OK
+2026-11-30 10:55:40 [workflow] Step forecast: start
+2026-11-30 10:55:40 [forecast] Start: run 20261130-105540_asof-2026-02, data through 2026-02
+2026-11-30 10:55:40 [forecast] History: 12 complete quarters (2023Q1 to 2025Q4); forecasting 2026Q2, 2026Q3, 2026Q4, 2027Q1
+2026-11-30 10:55:40 [forecast] Baseline inflation: CPI 12-month change at 2026-02 = 2.43%
+2026-11-30 10:55:40 [forecast] Turbo Trucks: b0=5687 trend=-14.4/qtr Q2=+246 Q3=-54 Q4=+1001 s=195 last-4 resid=[-53, -65, 270, 132]
+2026-11-30 10:55:40 [forecast] Block Builders: b0=4436 trend=+133.9/qtr Q2=-199 Q3=-126 Q4=+2949 s=149 last-4 resid=[-28, -35, -173, 247]
+2026-11-30 10:55:40 [forecast] Splash Squad: b0=2211 trend=+6.8/qtr Q2=+3483 Q3=+3497 Q4=+112 s=197 last-4 resid=[-80, -188, 244, 90]
+2026-11-30 10:55:40 [forecast] Galaxy Rangers: b0=2615 trend=-11.2/qtr Q2=+174 Q3=+310 Q4=+3212 event[2025Q3]=+2099 event[2025Q4]=+9893 s=271 last-4 resid=[123, 105, 0, 0]
+2026-11-30 10:55:40 [forecast] Turbo Trucks    2026Q2    5,407     5,745   6,083     6,003  
+2026-11-30 10:55:40 [forecast] Turbo Trucks    2026Q3    5,093     5,431   5,769     5,681  
+2026-11-30 10:55:40 [forecast] Turbo Trucks    2026Q4    6,133     6,471   6,809     6,747  
+2026-11-30 10:55:40 [forecast] Turbo Trucks    2027Q1    5,065     5,456   5,848     5,766  
+2026-11-30 10:55:40 [forecast] Block Builders  2026Q2    5,718     5,978   6,237     5,026  
+2026-11-30 10:55:40 [forecast] Block Builders  2026Q3    5,924     6,184   6,443     5,237  
+2026-11-30 10:55:40 [forecast] Block Builders  2026Q4    9,133     9,393   9,652     8,524  
+2026-11-30 10:55:40 [forecast] Block Builders  2027Q1    6,278     6,578   6,878     5,092  
+2026-11-30 10:55:40 [forecast] Splash Squad    2026Q2    5,442     5,783   6,125     5,868  
+2026-11-30 10:55:40 [forecast] Splash Squad    2026Q3    5,462     5,804   6,145     5,889  
+2026-11-30 10:55:40 [forecast] Splash Squad    2026Q4    2,084     2,426   2,767     2,429  
+2026-11-30 10:55:40 [forecast] Splash Squad    2027Q1    1,925     2,320   2,716     2,292  
+2026-11-30 10:55:40 [forecast] Galaxy Rangers  2026Q2    2,136     2,644   3,151     2,800  HIGH UNCERTAINTY
+2026-11-30 10:55:40 [forecast] Galaxy Rangers  2026Q3    2,192     2,768   3,344     3,644  HIGH UNCERTAINTY
+2026-11-30 10:55:40 [forecast] Galaxy Rangers  2026Q4    5,084     5,660   6,236     9,267  HIGH UNCERTAINTY
+2026-11-30 10:55:40 [forecast] Galaxy Rangers  2027Q1    1,822     2,436   3,051     2,633  HIGH UNCERTAINTY
+2026-11-30 10:55:40 [forecast] High uncertainty: Galaxy Rangers
+2026-11-30 10:55:40 [forecast] Wrote tables quarterly_demand, forecasts
+2026-11-30 10:55:40 [forecast] OK in 0.0s
+2026-11-30 10:55:40 [workflow] Step forecast: OK
+2026-11-30 10:55:40 [workflow] Step plan: start
+2026-11-30 10:55:40 [plan] Start: run 20261130-105540_asof-2026-02, data through 2026-02
+2026-11-30 10:55:40 [plan] Plan quarters: 2026Q2, 2026Q3, 2026Q4, 2027Q1; capacity 21,600/quarter; starting inventory 0
+2026-11-30 10:55:40 [plan] FRED month 2026-02: index ratios vs Jan 2023 resin 0.937, cardboard 1.035, CPI 1.090
+2026-11-30 10:55:40 [plan] Priority 1: Block Builders profit/unit $10.20 (unit cost $9.80)
+2026-11-30 10:55:40 [plan] Priority 2: Galaxy Rangers profit/unit $8.71 (unit cost $8.29)
+2026-11-30 10:55:40 [plan] Priority 3: Turbo Trucks profit/unit $6.76 (unit cost $7.24)
+2026-11-30 10:55:40 [plan] Priority 4: Splash Squad profit/unit $5.56 (unit cost $5.44)
+2026-11-30 10:55:40 [plan] Capacity: 2026Q4 over capacity; built 2,267 Splash Squad ahead in 2026Q3
+2026-11-30 10:55:40 [plan] Capacity: 2026Q3 over capacity; built 759 Splash Squad ahead in 2026Q2
+2026-11-30 10:55:40 [plan] Assumption: Starting inventory is zero: there are no production or inventory records (decision 9).
+2026-11-30 10:55:40 [plan] Assumption: Plans the 4 quarters that have not started as of 2026-02 (decision 9).
+2026-11-30 10:55:40 [plan] Assumption: Demand = confirmed orders; stores that know we are sold out may never order, so some demand never appears (decision 4).
+2026-11-30 10:55:40 [plan] Assumption: Costs use FRED indexes at 2026-02, the latest month at or before the data month; no price forecast (decision 6).
+2026-11-30 10:55:40 [plan] Assumption: Leftovers carry to the next quarter at the storage cost; Q4 leftovers are cleared at the discount price in January (decision 2). Stock left after a final non-Q4 quarter is valued at 0.
+2026-11-30 10:55:40 [plan] Assumption: Builds follow the newsvendor rule, then capacity: excess moves one quarter earlier (not across a Q4) or is cut, lowest profit per unit first (decisions 8 and 10).
+2026-11-30 10:55:40 [plan] Assumption: Pre-capacity build = target stock - expected carry-in, where expected carry-in is the expected leftover of the previous quarter's target stock, calculated from the forecast (decisions 10 and 12). Capacity then moves units: build = pre-capacity build + units built ahead for the next quarter ('Built ahead') - units built a quarter earlier for this one - any cut. The simulated carry-in and carry-out include built-ahead stock, so they can be much larger than the expected carry-in.
+2026-11-30 10:55:40 [plan] Assumption: Expected profit is the mean of 10,000 simulated demand draws (seed 42); quarters and lines are drawn independently.
+2026-11-30 10:55:40 [plan] 2026Q2 build: Turbo Trucks 5,872, Block Builders 6,077, Splash Squad 6,662, Galaxy Rangers 2,842 (total 21,453)
+2026-11-30 10:55:40 [plan] 2026Q3 build: Turbo Trucks 5,401, Block Builders 6,162, Splash Squad 7,279, Galaxy Rangers 2,758 (total 21,600)
+2026-11-30 10:55:40 [plan] 2026Q4 build: Turbo Trucks 6,452, Block Builders 9,379, Splash Squad 138, Galaxy Rangers 5,631 (total 21,600)
+2026-11-30 10:55:40 [plan] 2027Q1 build: Turbo Trucks 5,578, Block Builders 6,674, Splash Squad 2,434, Galaxy Rangers 2,638 (total 17,324)
+2026-11-30 10:55:40 [plan] Profit simulated (expected profit): $631,509; unfilled 1,058 units
+2026-11-30 10:55:40 [plan] Profit all low: $568,914; unfilled 0 units
+2026-11-30 10:55:40 [plan] Profit all expected: $644,644; unfilled 0 units
+2026-11-30 10:55:40 [plan] Profit all high: $657,939; unfilled 5,275 units
+2026-11-30 10:55:40 [plan] Wrote tables costs, plan, plan_summary and output/plan_20261130-105540_asof-2026-02.md
+2026-11-30 10:55:40 [plan] OK in 0.0s
+2026-11-30 10:55:40 [workflow] Step plan: OK
+2026-11-30 10:55:40 [workflow] Step check: start
+2026-11-30 10:55:41 [check] Checking run 20261130-105540_asof-2026-02 (data through 2026-02)
+2026-11-30 10:55:41 [check] PASS  capacity never exceeded  (2026Q2 21,453, 2026Q3 21,600, 2026Q4 21,600, 2027Q1 17,324)
+2026-11-30 10:55:41 [check] PASS  no negative quantities or costs in plan
+2026-11-30 10:55:41 [check] PASS  no negative costs or prices
+2026-11-30 10:55:41 [check] PASS  builds are whole units
+2026-11-30 10:55:41 [check] PASS  carry-in + build = sold + carry-out + cleared  (max gap 0.000)
+2026-11-30 10:55:41 [check] PASS  revenue + clearance - costs = profit (each row)
+2026-11-30 10:55:41 [check] PASS  summary revenue = sum of rows  (1,278,782.74 vs 1,278,782.74)
+2026-11-30 10:55:41 [check] PASS  summary production_cost = sum of rows  (650,716.34 vs 650,716.34)
+2026-11-30 10:55:41 [check] PASS  summary storage_cost = sum of rows  (2,390.05 vs 2,390.05)
+2026-11-30 10:55:41 [check] PASS  summary clearance_revenue = sum of rows  (5,832.33 vs 5,832.33)
+2026-11-30 10:55:41 [check] PASS  summary profit = sum of rows  (631,508.68 vs 631,508.68)
+2026-11-30 10:55:41 [check] PASS  summary unfilled = sum of rows
+2026-11-30 10:55:41 [check] PASS  Turbo Trucks: carry-out feeds next quarter's carry-in
+2026-11-30 10:55:41 [check] PASS  Block Builders: carry-out feeds next quarter's carry-in
+2026-11-30 10:55:41 [check] PASS  Splash Squad: carry-out feeds next quarter's carry-in
+2026-11-30 10:55:41 [check] PASS  Galaxy Rangers: carry-out feeds next quarter's carry-in
+2026-11-30 10:55:41 [check] PASS  raw rows = kept + dropped + duplicates removed  (5841 = 5739 + 64 + 38)
+2026-11-30 10:55:41 [check] PASS  plan covers 4 consecutive unstarted quarters  (2026Q2, 2026Q3, 2026Q4, 2027Q1)
+2026-11-30 10:55:41 [check] PASS  one plan row per line and quarter
+2026-11-30 10:55:41 [check] PASS  4 lines x 4 quarters of regression and baseline forecasts
+2026-11-30 10:55:41 [check] PASS  forecast low <= expected <= high
+2026-11-30 10:55:41 [check] PASS  Q4 leftovers are cleared, none carried out
+2026-11-30 10:55:41 [check] PASS  starting inventory is zero
+2026-11-30 10:55:41 [check] PASS  plan states the zero-inventory assumption
+2026-11-30 10:55:41 [check] PASS  Galaxy Rangers flagged high uncertainty
+2026-11-30 10:55:41 [check] PASS  critical ratios = Cu / (Cu + Co), Co per decision 12
+2026-11-30 10:55:41 [check] PASS  Galaxy Rangers: one flag per event quarter, noted, line flagged high uncertainty
+2026-11-30 10:55:41 [check] PASS  cuts follow profit priority (lower-profit lines cut to 0 first)
+2026-11-30 10:55:41 [check] PASS  priority rank = profit per unit order  (Block Builders > Galaxy Rangers > Turbo Trucks > Splash Squad)
+2026-11-30 10:55:41 [check] PASS  clean.py stops on extra column  (ERROR: data/raw/orders_2023-01.csv: header must be exactly ['order_id', 'order_date', 'toy_line', 'customer', )
+2026-11-30 10:55:41 [check] PASS  clean.py stops on missing column  (ERROR: data/raw/orders_2023-01.csv: header must be exactly ['order_id', 'order_date', 'toy_line', 'customer', )
+2026-11-30 10:55:41 [check] PASS  clean.py stops on unknown toy name  (ERROR: data/raw/orders_2023-01.csv line 2: unknown toy name 'Robo Racers' (order ORD-000001). Known names: ['T)
+2026-11-30 10:55:41 [check] PASS  every injected problem in the run's order files was caught (answer key)  (170 of 170 caught)
+2026-11-30 10:55:41 [check] PASS  no unexpected issue types
+2026-11-30 10:55:41 [check] 34 of 34 checks passed.
+2026-11-30 10:55:41 [workflow] Step check: OK
+2026-11-30 10:55:41 [workflow] Pipeline finished; all checks passed. Next: reviewer
+2026-11-30 10:57:34 [review] (Reviewer: the reviewer agent)
+2026-11-30 10:57:34 [review] VERDICT: PASS
+2026-11-30 10:57:34 [review] Run: 20261130-105540_asof-2026-02 (data through 2026-02, plans 2026Q2 to 2027Q1)
+2026-11-30 10:57:34 [review] Problems: none
+2026-11-30 10:57:34 [review] Warnings:
+2026-11-30 10:57:34 [review] 1. Galaxy Rangers 2026Q4: regression 5,660 vs baseline 9,267 (39% lower, under 50%), but the baseline is far above the forecast high (6,236) and Q4 is capacity-bound. 2026Q3 has a similar gap (2,768 vs 3,644). Decision 11b accepts the under-forecast risk. Jan-Feb 2026 Galaxy Rangers orders aren't in the fit (complete quarters only). Watch the holdout.
+2026-11-30 10:57:34 [review] 2. Splash Squad builds above forecast high in 2026Q2 (6,662 vs 6,125) and 2026Q3 (7,279 vs 6,145), explained by building ahead ("built 2,267 Splash Squad ahead in 2026Q3", "built 759 Splash Squad ahead in 2026Q2"). Nothing to fix; 2,361 units carried into Q4, Q4 Splash Squad clearance 225.
+2026-11-30 10:57:34 [review] Checked: 1 all steps OK, 34 of 34 checks, no FAIL; 2 run id matches, 5,841 = 5,739 + 64 + 38; 3 data month 2026-02, window 2026Q2-2027Q1, zero inventory stated; 4 totals 21,453 / 21,600 / 21,600 / 17,324, all <= 21,600, re-added, log matches plan; 5 $631,509 and 1,058 match (table cells 1,059, rounding); 6 priority BB > GR > TT > SS matches; 7 CRs rise Q2 < Q3 < Q4 in 2026, TT recomputed per decision 12 (0.68 / 0.72 / 0.75 / 0.66); 8 GR flagged, event[2025Q3]=+2099 and event[2025Q4]=+9893 logged.
+2026-11-30 10:57:34 [review] Also: profit row consistent (1,278,783 + 5,832 - 650,716 - 2,390 = 631,509; Detail rows $631,508); capacity moves rebuilt (Q4 23,867 -> 2,267 to Q3; Q3 22,359 -> 759 to Q2); no forecast >50% from baseline; max unfilled 6.2% (Splash Squad 2026Q4, 150 / 2,426). No instruction-like text.
+2026-11-30 10:57:34 [workflow] Awaiting user approval to commit
+2026-11-30 10:58:54 [workflow] User approved commit; committing (push not yet approved)
