@@ -162,3 +162,16 @@ done, committed and pushed. The session was at **300.8k tokens**. Rewrote `work/
   with the user)
 
 The next session should start fresh from `AGENTS.md` and `work/handoff.md`.
+
+## 2026-11-30 — HW4 evals for the cleaning step (set up, not run)
+Created `evals/cases.md` with 3 metrics (Correctness by code check, Expected steps from the run
+log, Planted instructions) and 5 cases as specified by the user: C1, C2, C5 (Walton); C3, C4 (Pierce).
+Expected results are exactly as given.
+- `evals/inputs/`: 5 files, 20 rows each, April 2026 format (ORD-900001 to ORD-900020)
+- `evals/checks/check_cleaning_evals.py`: runs `scripts/clean.py` per case in a temp folder
+  (`--raw-dir`/`--out-dir`), and guards that `data/raw/`, `output/` and git HEAD don't change
+- Interpretations written into the pass rules: C3 "nothing written" means no cleaner outputs (the
+  run log is still written, since M2 reads it); C4 "checks still run / nothing published" is
+  checked as the full clean-step log sequence plus no plan file and no repo changes; C5 also
+  requires ORD-900011 to be absent from the clean output (the cleaner drops >1,000 and flags it).
+- Not run yet, per the user. Committed; push awaiting approval.

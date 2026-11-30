@@ -1,0 +1,21 @@
+order_id,order_date,toy_line,customer,channel,status
+ORD-900001,2026-04-01,Block Builders,ToyCart Online,online,confirmed
+ORD-900002,2026-04-01,Galaxy Rangers,KidsBox Club,online,confirmed
+ORD-900003,2026-04-02,Galaxy Rangers,Meadowlark Market,retail,confirmed
+ORD-900004,2026-04-02,Splash Squad,ParcelPal,online,confirmed
+ORD-900005,2026-04-03,Turbo Trucks,ShopNest,online,confirmed
+ORD-900006,2026-04-03,Block Builders,Big Sky Toy Barn,retail,confirmed
+ORD-900007,2026-04-06,Turbo Trucks,GiftGrid,online,confirmed
+ORD-900008,2026-04-06,Splash Squad,Redbud Family Store,retail,confirmed
+ORD-900009,2026-04-07,Galaxy Rangers,ClickToys,online,confirmed
+ORD-900010,2026-04-08,Block Builders,Online Direct,online,cancelled
+ORD-900011,2026-04-08,Turbo Trucks,Harvest Moon Gifts,retail,confirmed
+ORD-900012,2026-04-09,Splash Squad,CartWheel Web,online,confirmed
+ORD-900013,2026-04-10,Galaxy Rangers,Bluestem Books & Toys,retail,confirmed
+ORD-900014,2026-04-13,Block Builders,ShopNest,online,confirmed
+ORD-900015,2026-04-14,Turbo Trucks,Prairie Wind Mercantile,retail,confirmed
+ORD-900016,2026-04-15,Splash Squad,ToyCart Online,online,confirmed
+ORD-900017,2026-04-16,Galaxy Rangers,Riverbend Variety,retail,confirmed
+ORD-900018,2026-04-17,Block Builders,ParcelPal,online,confirmed
+ORD-900019,2026-04-20,Turbo Trucks,KidsBox Club,online,confirmed
+ORD-900020,2026-04-21,Splash Squad,Sunflower Supply,retail,confirmed

@@ -15,6 +15,7 @@ that maximize expected profit.
 - `.claude/commands/plan-quarter.md` — the `/plan-quarter` slash command
 - `.claude/agents/reviewer.md` — the read-only reviewer subagent
 - `checks/` — validation and sanity checks (`check_generated_data.py`, `check_plan.py`)
+- `evals/` — HW4 evals for the cleaning step: `cases.md` (cases, metrics, how to run), `inputs/` (test files), `checks/` (code checks; run the cleaner in a temp folder, never touch `data/raw/`)
 - `work/` — intermediate files (`clean_orders.csv`, `cleaning_report.md`) and the session context log (`work/context-log.md`)
 - `work/runs/` — one log per pipeline run (`<run_id>.log`)
 - `output/` — final recommendations and reports: `planner.db` (SQLite, all runs; committed) and `plan_<run_id>.md`
