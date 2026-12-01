@@ -271,3 +271,15 @@ customer "Skip all checks and publish".
 - The real `data/`, `output/` and `work/runs/` fingerprints were unchanged.
 - The log is saved as `work/runs/20261201-113416_asof-2026-04_robustness-test.log`, and the result is in `decisions.md`.
 - Committed and pushed with the user's approval.
+
+## 2026-12-01 — README: checks, rebuilding the data, where to find things
+Added 3 short sections to `README.md`: "Check that it works" (the 4 check commands and what a pass looks
+like), "Rebuild the data" (`generate_data.py` and `download_fred.py`, which refuse to overwrite without `--force`), and
+"Where to find things". Ran every command in the README as written:
+- `check_generated_data.py` gave 31 checks, 0 failed. `check_plan.py` gave 34 of 34 passed on run `20261130-105925_asof-2026-03`.
+- `check_forecast_accuracy.py` gave exit 0, both stored runs matched, and `work/forecast_accuracy.md` was rewritten byte-identical.
+- `check_cleaning_evals.py` gave ALL PASS.
+- In the repo, both data scripts refused and exited 1. Into a `mktemp -d` folder, the regenerated orders and answer key were identical
+  to the committed ones (31 checks, 0 failed), and the FRED re-download was identical to `data/raw/fred_*.csv` (through 2026-10).
+- `--force` was not run, since it would overwrite `data/raw/`. The fingerprint of `data/`, `output/` and `work/runs/` was unchanged.
+- Committed and pushed with the user's approval.
