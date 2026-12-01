@@ -241,3 +241,23 @@ menu as well, and decision 15 was updated. The change was checked on a second co
 charts draw, and there's no horizontal scroll at 390 px. The "after" screenshots were retaken
 there. The server on 8502 still uses the old config until it is restarted. Committed and pushed
 with the user's approval.
+
+## 2026-12-01 — Forecast accuracy test on held-out 2026 orders
+**The user cleared the session at 134.5k tokens before starting this task** (`/clear`). This session
+started fresh from the repo files and memory.
+
+Task: compare our forecast (data through Dec 2025) with the company's method (3-year average +
+inflation) on actual 2026Q1–Q3 demand, per toy line and overall.
+- Showed the plan first. The user approved it unchanged ("go"), so there are no overrides to log.
+- Added `checks/check_forecast_accuracy.py`. It rebuilds both forecasts and the 2026 actuals with
+  the current `clean.py` and `forecast.py`, in temp folders, and fingerprints `data/raw/` and `output/`
+  to show they don't change. It writes `work/forecast_accuracy.md`. Runtime is about 30 s.
+- The recomputed forecasts match the stored run `20261130-101315_asof-2025-12` exactly.
+- Result (MAPE): ours is better on Turbo Trucks, Block Builders and Splash Squad (5.4% vs 7.6% on
+  average). Overall, the company method wins narrowly, 13.5% vs 14.3%, because Galaxy Rangers stayed
+  high in 2026 (our error 40.8% vs 31.4%). Logged in `decisions.md` (2026-12-01). No decision was changed.
+- The user kept decision 11b as is and asked for one more comparison. The script now also reruns our
+  forecast with data through Mar 2026, and it matches the stored run `20261130-105925_asof-2026-03`
+  exactly. On 2026Q2–Q3, Galaxy Rangers MAPE falls from 37.0% to 14.2%, and overall MAPE falls from
+  12.8% to 7.3%. This was added to `work/forecast_accuracy.md` and the `decisions.md` entry.
+- Added the new script to the `checks/` list in `AGENTS.md`. Committed and pushed with the user's approval.

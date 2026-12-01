@@ -367,3 +367,59 @@ using the Claude Code command from its docs (`docs/client-configurations.md`), p
     `work/evidence/2026-11-30-dashboard-*.png`. The "after" ones were taken with the Chrome
     DevTools MCP, with `toolbarMode = "minimal"`. They come from a second copy of the app on
     `localhost:8503`, because the config is only read when Streamlit starts.
+
+## 2026-12-01 — Forecast accuracy on the held-out 2026 orders (decision 5 test)
+Decision 5 said our regression has to beat the company's current method (average of the same quarter
+over the last 3 years × (1 + 12-month CPI change)). Decision 7 held 2026 out so this could be tested.
+`checks/check_forecast_accuracy.py` now runs that test:
+- Both forecasts are rebuilt from order data through Dec 2025 only, using the current `clean.py` and
+  `forecast.py`. This runs in temp folders, and `data/raw/` and `output/` are fingerprinted before and after.
+  The recomputed forecasts exactly match the stored run `20261130-101315_asof-2025-12`.
+- Actuals are the confirmed 2026Q1–Q3 orders from `data/incoming/` (Jan–Oct files, so late September
+  orders count in Q3), cleaned with the same `clean.py` rules. The full tables are in `work/forecast_accuracy.md`.
+
+Average error, MAPE = mean |forecast − actual| / actual (3 quarters per line, 12 line-quarters overall):
+
+| Toy line | Our forecast | Company method | Better |
+|---|---:|---:|---|
+| Turbo Trucks | 6.7% | 8.6% | ours |
+| Block Builders | 6.6% | 9.9% | ours |
+| Splash Squad | 2.9% | 4.2% | ours |
+| Galaxy Rangers | 40.8% | 31.4% | company |
+| **Overall** | **14.3%** | **13.5%** | company (by 0.8 points) |
+| Overall without Galaxy Rangers | 5.4% | 7.6% | ours |
+
+MAE overall: 675 units (ours) vs 661 (company). Bias overall: −7.7% vs −8.0% (both too low).
+
+**What it means:**
+- On the three steady lines, our forecast is better every time. Its error is about 30% lower (5.4% vs 7.6%).
+- Overall, the company method wins narrowly, and only because of Galaxy Rangers. That line's 2026 demand
+  stayed high: actual 4,809 / 4,431 / 4,172 units, against 2,481 / 2,644 / 2,768 forecast by us. That is
+  48% / 40% / 34% short.
+  - Decision 11b took the 2025 hit out of the trend, as if demand would return to its pre-hit level.
+    It didn't.
+  - The company method was also short (by 45% / 37% / 13%). Its 3-year average happens to include the
+    2025Q3 hit quarter, which helped it in Q3.
+- Decision 11's warning that the hit "may not be fully over" was right. The high-uncertainty flag on
+  Galaxy Rangers was justified, but the expected value was too low.
+- **Decision 11b stays as is (user, 2026-12-01).**
+
+**Does the monthly re-plan reduce the error?** The same script also reruns our forecast with data
+through Mar 2026 and compares it with the Dec 2025 forecast on 2026Q2–Q3. The rerun matches the stored
+run `20261130-105925_asof-2026-03` exactly.
+
+| 2026Q2–Q3 MAPE | Data through Dec 2025 | Data through Mar 2026 |
+|---|---:|---:|
+| Galaxy Rangers | 37.0% | 14.2% |
+| Other 3 lines | 4.7% | 5.0% |
+| **Overall** (8 line-quarters) | **12.8%** | **7.3%** |
+
+- Yes, mainly for Galaxy Rangers. With 2026Q1 actual (4,809) in the history, the forecast rose from
+  2,644 / 2,768 to 3,511 / 3,852 against actual 4,431 / 4,172. That cut the error from 40% / 34% short
+  to 21% / 8% short. Overall MAE fell from 594 to 361 units.
+- The other three lines barely moved (4.7% → 5.0%). Turbo Trucks got slightly worse, while Block
+  Builders and Splash Squad got slightly better.
+- For reference, the company method made in Dec 2025 had 11.9% MAPE on the same 8 line-quarters, so the
+  re-planned forecast beats it.
+- So 11b's one-time-event treatment is corrected by the monthly re-plan once new quarters arrive.
+  That is the reason for re-planning each month (decision 7).
