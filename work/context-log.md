@@ -283,3 +283,10 @@ like), "Rebuild the data" (`generate_data.py` and `download_fred.py`, which refu
   to the committed ones (31 checks, 0 failed), and the FRED re-download was identical to `data/raw/fred_*.csv` (through 2026-10).
 - `--force` was not run, since it would overwrite `data/raw/`. The fingerprint of `data/`, `output/` and `work/runs/` was unchanged.
 - Committed and pushed with the user's approval.
+
+## 2026-12-01 — Demo walkthrough for the presentation
+Added `work/demo_walkthrough.md`: a one-screen script for showing the March 2026 run
+(`20261130-105925_asof-2026-03`). It covers, in order, the raw file, run log, cleaning report, forecast,
+plan file, reviewer verdict, `planner.db` tables and the dashboard. Each step gives the path, what to point at and one
+sentence to say. Every line number, figure and the SQL query were checked against the files. Committed and pushed at the
+user's request.
